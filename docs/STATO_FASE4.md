@@ -417,6 +417,15 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
    temporanei non è nel controllo di spazio, e su macOS/Linux un disco
    pieno durante la scrittura di un file mappato dà SIGBUS invece di un
    errore.
+   CHIUSO in parte 2026-12-03 sullo stesso branch: gli accumulatori vanno
+   su file solo se la cartella temporanea ne contiene due volte la
+   dimensione (posto anche per gli stem scritti dopo), altrimenti restano
+   in RAM come oggi; test test_block_stems_go_to_disk_only_if_the_temp_
+   volume_has_room. Resta: se un altro programma riempie il disco durante
+   il job, macOS/Linux danno ancora SIGBUS (shortcut nel codice). Il soak
+   con il tetto a 2560 MB vuole ~5 GB liberi in TEMP: con 3 GB liberi il
+   worker si è fermato con "disco pieno" pulito (prima della guardia) e
+   ora resterebbe in RAM. Suite: win 1280/4, legacy 1272/12.
 7. Alla fine: RELEASE_READINESS e riepilogo per l'utente (cosa c'è su
    ciascun branch, numeri, cosa scegliere).
 
