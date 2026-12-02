@@ -44,9 +44,15 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   ogni buco, già piccolo, nell'ordine T4, T2, T7, T1, T5, T3, T8, T6, T9.
   — FATTO 2026-12-02: docs/TEST_REPORT.md. Marker fuzz/chaos/soak senza test;
   installato solo pytest (niente Hypothesis, cov, mutmut, randomly, repeat).
-- [ ] **T4a** Worker ucciso in 4 punti (caricamento modello, inferenza,
-  scrittura, pulizia) col worker finto, marker `chaos`: nessun parziale,
-  nessun processo orfano, messaggio chiaro.
+- [x] **T4a** Worker ucciso da fuori al caricamento del modello e a metà
+  inferenza, col worker finto, marker `chaos`: nessun parziale, nessun
+  processo tenuto dal bridge, messaggio per l'utente.
+  — FATTO 2026-12-02, commit `cd32d6f`. tests/integration/test_chaos.py,
+  `-m chaos`: 2 passed su win e legacy; 2 failed col bridge di prima di A2
+  (il test non è decorativo). Solo test, nessuna correzione.
+- [ ] **T4a2** Worker ucciso durante la scrittura e la pulizia: col finto
+  durano millisecondi e il kill arriva dopo Done. Serve un rallentamento
+  nella scrittura del worker finto (ui_job_child.py), poi stesso test.
 - [ ] **T4b** Pesi con SHA-256 errato e rete che cade a metà download
   (monkeypatch, niente rete vera): nessun file pesi mezzo scritto.
 - [ ] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
@@ -99,7 +105,8 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-T4a (nessuna dipendenza nuova): un worker finto che si fa uccidere in 4 punti
-(caricamento, inferenza, scrittura, pulizia), marker `chaos`. Nota: T1b, T3,
+T4a2: rallentare la scrittura in ui_job_child.py (per esempio avvolgere
+la funzione di scrittura con uno sleep) e aggiungere i punti "writing" e
+"cleanup" a test_chaos.py. Nota: T1b, T3,
 T8a e C1 chiedono dipendenze dev nuove (Hypothesis, mutmut,
 pytest-randomly/repeat, pytest-cov): chiedere all'utente prima.
