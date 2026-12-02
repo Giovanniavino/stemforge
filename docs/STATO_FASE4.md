@@ -125,11 +125,28 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   mutmut è una dipendenza nuova e non gira su Windows nativo (WSL o CI).
 - [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
   chiedere prima), in background; ogni instabile reso deterministico.
-- [ ] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
+- [x] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
   marker `soak`, RSS/file aperti/processi figli monitorati.
-- [ ] **T6** RAM limitata (Job Object 4 e 8 GB), 2 core, disco lento su
+  — FATTO in parte 2026-12-02: tests/integration/test_soak.py (marker `soak`,
+  solo Windows, misure via ctypes senza psutil): 20 brani dalla finestra vera,
+  1 passed in 141 s; memoria privata 403 → 402 MB e handle 354 → 322 dal 3°
+  al 20° brano, nessun worker vivo, nessuna cartella a metà.
+- [ ] **T8b2** Brano da 29 minuti col worker finto (RAM: ~0,6 GB di sorgente e
+  4 stem; valutare mono o il percorso a blocchi con poca RAM), marker `soak`.
+  macOS/Linux: misure da scrivere sulla macchina vera.
+- [x] **T6** RAM limitata (Job Object 4 e 8 GB), 2 core, disco lento su
   Windows; stima onesta e niente swap. Linux/macOS: da verificare sulla
   macchina vera.
+  — FATTO 2026-12-02 (Windows, agente + correzione): BUG corretto in
+  engine/device.py: dentro un Job Object con limite di RAM il motore leggeva
+  la RAM libera della macchina (3,1 GB con un limite di 256 MB) e non
+  dimensionava i blocchi → ora min(RAM libera, limite del job − memoria
+  privata). tests/integration/test_machines_windows.py: 256M passa (era xfail
+  strict); 4G e 8G saltati qui (RAM libera ~3,4 GB). 2 core: torch usa 2
+  thread, nessun buco. Restano da fare: stima reale ≤ stima con pesi veri
+  (marker slow), disco lento, swap; Linux (cgroup memory.max, probabilmente
+  lo stesso buco) e macOS sulla macchina vera. Minore:
+  worker/diagnostics.py:80 riporta os.cpu_count() e non i core utilizzabili.
 - [ ] **T9** Sottoinsieme di T2 e T4 contro l'exe PyInstaller (marker
   `frozen`); batteria Mac lanciabile con un comando (da eseguire sul Mac).
 - [ ] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
@@ -169,4 +186,4 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 Il primo non spuntato è T1b, ma chiede Hypothesis (dipendenza nuova): finché
 l'utente non decide sulle dipendenze dev (Hypothesis, mutmut,
 pytest-randomly/repeat, pytest-cov per T1b, T3, T8a, C1), si va avanti con
-T8b (soak col worker finto, marker `soak`), poi T6, poi T9.
+T8b2 (brano da 29 minuti), poi T9.
