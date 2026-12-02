@@ -140,7 +140,9 @@ def test_prepare_offline_message(monkeypatch):
 def test_cli_lang_option_sets_the_process_locale(monkeypatch):
     from stemforge import cli
 
-    monkeypatch.delenv(i18n.LOCALE_ENV, raising=False)
+    # setenv e non delenv: delenv su una variabile assente non registra niente,
+    # e la scrittura di apply_language restava per tutti i test dopo
+    monkeypatch.setenv(i18n.LOCALE_ENV, "it")
     args = cli.build_parser().parse_args(["x.wav", "--lang", "en"])
     assert cli.apply_language(args.lang) == "en"
     assert i18n.current_locale() == "en"
@@ -151,8 +153,9 @@ def test_cli_without_lang_follows_the_system(monkeypatch):
 
     from stemforge import cli
 
-    # delenv prima: così monkeypatch ripristina la variabile a fine test
-    monkeypatch.delenv(i18n.LOCALE_ENV, raising=False)
+    # setenv e non delenv: delenv su una variabile assente non registra niente,
+    # e la scrittura di apply_language restava per tutti i test dopo
+    monkeypatch.setenv(i18n.LOCALE_ENV, "it")
     monkeypatch.setattr(i18n, "system_locale", lambda env=None: "en")
     assert cli.apply_language(None) == "en"
     assert os.environ[i18n.LOCALE_ENV] == "en"
