@@ -217,6 +217,10 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   — FATTO 2026-12-02: docs/RELEASE_READINESS.md, ogni criterio di M7 come
   ESEGUITO / STATICO / A MANO. Verdetto: non pronto (macOS, Linux e CI non
   eseguiti da qui; checklist a mano; due decisioni dell'utente).
+- [ ] **T3b** Mutation testing esteso (stesso metodo di T3, WSL ~/sfmut):
+  engine/blocks.py, worker/messages.py, le funzioni pure di
+  export/folder.py (_folder_name, dbfs, peak/rms). ≥ 90% o i sopravvissuti
+  spiegati; ogni test nuovo deve fallire col mutante.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
@@ -280,5 +284,6 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-E1 (chiedere prima del merge); intanto leggere l'esito della CI sul branch. T3 si rilancia in WSL (~/sfmut,
+leggere l'esito della CI sul branch (deve tornare verde dopo d40135e), poi
+T3b; E1 solo col via dell'utente. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).
