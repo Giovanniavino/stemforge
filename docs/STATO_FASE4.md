@@ -294,14 +294,29 @@ CI #123 (2b51229) verde su tutti i job.
   i blocchi (cambio di disegno, non fatto). Da misurare sul Mac Intel da 8
   GB col modello vero.
 
-- **Spec in conflitto:** stem sempre in PCM 24 bit (§5.7 regola 4) ma il
-  clipping oltre 0 dBFS si conserva (regola 8): uno stem oltre 0 dBFS satura
-  in scrittura e la somma non torna più al mix (§10.2). Riprodotto con
-  +12 dBFS. Strade: float32 quando c'è clipping, o normalizzare, o accettarlo.
-- **MP3 con header Xing corrotto:** libsndfile si fida del conteggio frame;
-  se mente in eccesso un file di 2 s esce come "troppo lungo", se mente in
-  difetto l'audio si accorcia senza avviso (88200 → 43272 campioni). Nessun
-  crash. Da decidere se vale un controllo.
+- **D-a, stem oltre 0 dBFS.** Regola 4 di §5.7: stem sempre in PCM 24 bit;
+  §10.2: la somma degli stem deve rifare il mix. Uno stem che supera 0 dBFS
+  (succede anche da un master normale: due componenti in fase, o il residuo
+  `other`) satura in scrittura e la somma non torna più. Riprodotto a
+  +12 dBFS; oggi nessun avviso. Scelte:
+  A) WAV in float 32 bit solo per i job con uno stem oltre 0 dBFS, più un
+     avviso; FLAC (che il float non lo fa) resta a 24 bit con l'avviso.
+     L'invariante regge; file +33%; ogni DAW di §7.2.1 legge WAV float.
+  B) Sempre 24 bit, più un avviso "stem saturato" (il picco è già nel
+     manifest). Minimo, ma la somma non torna su quei campioni.
+  C) Abbassare il guadagno di tutti gli stem: vietato da §5.7 regola 5.
+  Raccomandazione: **A** (è l'unica che tiene l'invariante, cuore di §10.2).
+- **D-b, MP3 con intestazione Xing che mente.** libsndfile si fida del
+  conteggio dei frame: se è in eccesso un file di 2 s esce "troppo lungo",
+  se è in difetto l'audio si accorcia senza avviso (88200 → 43272 campioni).
+  Nessun crash. Il FFmpeg LGPL che impacchettiamo decodifica già l'MP3
+  (decoder mp3/mp3float) e conta i frame veri. Scelte:
+  A) MP3 sempre dal FFmpeg impacchettato (cambia §5.7 regola 1); un
+     processo in più per file MP3.
+  B) libsndfile come ora, ma se la durata non torna con quella del FFmpeg
+     si ridecodifica con FFmpeg: tocca solo i file guasti, più codice.
+  C) Lasciare così, documentato.
+  Raccomandazione: **A** (più semplice di B e corretta per costruzione).
 
 ## Da verificare sulla macchina vera
 

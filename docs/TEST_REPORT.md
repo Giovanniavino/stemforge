@@ -71,6 +71,24 @@ file), messaggio dell'errore di schema → None (il tipo d'errore resta),
 equivalenti), "XX…XX" attorno a "nessuno stem richiesto" (match è una
 ricerca, equivalente per il test).
 
+### T3b e T3c: altri moduli, e come rifarli
+
+Stessa ricetta, una cartella per giro in WSL (~/sfmut3b, ~/sfmut3c) con una
+copia di `src/` e dei test che servono; il venv è ~/sfmut/.venv (mutmut
+3.10.0; per T3c anche torch/torchaudio CPU, solo per i test). Due trappole:
+
+- `also_copy` va dato a **cartelle intere** (`src/stemforge/model/`,
+  `engine/`, `worker/`, `export/`) più `__init__.py` e `cli.py`: un elenco
+  di file singoli non veniva copiato. I file mutati sovrascrivono le copie.
+- I "sospetti" (🤔) non sono uccisi: sono mutanti sotto cui i test hanno
+  cambiato durata (Hypothesis). Si verificano uno per uno con
+  `mutmut apply <nome>` su una **copia** della cartella di lavoro (mai nel
+  worktree: `apply` scrive nei sorgenti), poi pytest, poi `git checkout`.
+
+T3b (blocks, messages, folder; solo test unitari): 342/403 uccisi (85%),
+91% esclusi i 27 senza test in WSL. T3c (assemble, passes, con i test di
+pipeline): vedi STATO_FASE4.
+
 ## Copertura dei rami
 
 C1, 2026-12-02, Windows (`.venv-win`), suite veloce in ordine casuale
