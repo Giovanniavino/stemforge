@@ -131,6 +131,9 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   scala testo e QT_SCALE_FACTOR 1.0/1.5/2.0). Nessun codice.
 - [ ] **T3** Mutation testing sui moduli puri (≥ 90%). Chiedere prima:
   mutmut è una dipendenza nuova e non gira su Windows nativo (WSL o CI).
+  BLOCCATO 2026-12-02: mutmut 3 vuole fork (no Windows nativo); in WSL Ubuntu
+  c'è Python 3.12 ma senza pip né venv: serve `sudo apt install
+  python3.12-venv python3-pip` (password dell'utente).
 - [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
   chiedere prima), in background; ogni instabile reso deterministico.
 - [x] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
@@ -157,8 +160,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   worker/diagnostics.py:80 riporta os.cpu_count() e non i core utilizzabili.
 - [ ] **T9** Sottoinsieme di T2 e T4 contro l'exe PyInstaller (marker
   `frozen`); batteria Mac lanciabile con un comando (da eseguire sul Mac).
-- [ ] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
+- [x] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
   inferenza esclusa): misura, poi aggiungi in coda i blocchi che servono.
+  — FATTO 2026-12-02: pytest-cov 7.1.0 (dev, approvata). Rami+righe: model 97%,
+  engine 93%, worker 91%, export 95%, totale 92% (era 89%). Nuovi
+  tests/unit/test_runner.py (runner.main in-process: richiesta rotta, esito →
+  codice di uscita, --prepare riuscito o fallito) e
+  tests/integration/test_selftest_roundtrip.py (giro di prova col worker
+  finto). Elenco delle righe scoperte in docs/TEST_REPORT.md.
 - [ ] **D1** Fase 5: verifica avversaria in sola lettura, poi
   docs/RELEASE_READINESS.md.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
@@ -192,6 +201,6 @@ Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
-col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: T3
-(mutmut: non gira su Windows nativo, provare WSL; se non c'è, cosmic-ray o
-mutazioni a mano sui moduli puri), poi T8a, T8b2, T9, C1.
+col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: T8a
+(pytest-randomly e pytest-repeat già nell'extra dev), poi T3 appena l'utente
+ha installato venv/pip in WSL, poi T8b2, T9.

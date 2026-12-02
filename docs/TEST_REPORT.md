@@ -51,7 +51,56 @@ riga: dove scrivo "parziale" il blocco che lo chiude verifica prima cosa c'è.
 
 ## Copertura dei rami
 
-Non ancora misurata: blocco C1.
+C1, 2026-12-02, Windows (`.venv-win`), suite veloce in ordine casuale
+(pytest-randomly), `--cov-branch`; esclusi i backend di inferenza vera
+(`engine/demucs4.py`, `dereverb.py`, `drumsplit.py`, `vocalsplit.py`).
+
+| Pacchetto | Rami+righe |
+|---|---|
+| model/ | 97% |
+| engine/ | 93% |
+| worker/ | 91% |
+| export/ | 95% |
+| totale | 92% (era 89% prima di test_runner.py e test_selftest_roundtrip.py) |
+
+Motivi principali delle righe scoperte: rami di piattaforma diversa da Windows
+(`engine/device.py`, `engine/paths.py`, `engine/ffmpeg.py`: macOS/Linux, da
+misurare sulla macchina vera); controlli del selftest che chiedono rete o un
+acceleratore (`worker/selftest.py`); rami di errore rari dei backend. Il codice
+eseguito solo nei processi figli (worker finto) non è contato: per questo
+`runner.py` ha ora test in-process. Elenco completo (comando: vedi sopra,
+`coverage report -m --skip-covered`):
+
+```
+Name                                  Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------------
+src\stemforge\worker\launch.py           14      3      4      0    72%   20-23
+src\stemforge\engine\calibrate.py        91     21     16      2    79%   42-43, 48->47, 62, 84-87, 91-102, 155-164
+src\stemforge\worker\selftest.py        187     25     60     14    83%   101, 105, 112, 116-121, 134, 136, 138, 210, 212, 215, 252, 253->256, 282->285, 291-296, 301-302, 306
+src\stemforge\engine\registry.py         29      5      6      1    83%   17-19, 29-31, 68
+src\stemforge\worker\planning.py         44      5      4      2    85%   81, 87, 91-93
+src\stemforge\engine\device.py          147     16     36      5    89%   55-56, 73-75, 79-82, 98, 226, 233-240, 247, 277
+src\stemforge\engine\compat.py           96     12     18      1    89%   118-119, 156, 197-207
+src\stemforge\worker\i18n.py             44      5     12      1    89%   60-64
+src\stemforge\worker\passes.py          104      9     22      2    90%   182-184, 192-198
+src\stemforge\engine\ffmpeg.py          203     14     66      8    91%   75-77, 230, 245-246, 252, 283, 287, 298-299, 342, 354, 358
+src\stemforge\model\job.py               48      2     12      2    93%   35, 37
+src\stemforge\worker\diagnostics.py      80      4     12      2    93%   69, 102-103, 127
+src\stemforge\export\folder.py           79      3      8      1    95%   87, 91-92
+src\stemforge\worker\messages.py         30      1     16      1    96%   52
+src\stemforge\worker\pipeline.py         99      4     18      1    96%   146, 168-169, 180
+src\stemforge\worker\assemble.py         87      1     42      4    96%   53->52, 58->48, 78, 114->116
+src\stemforge\worker\protocol.py         51      2      4      0    96%   77-78
+src\stemforge\worker\runner.py           56      1      6      1    97%   93
+src\stemforge\engine\blocks.py           52      0     12      1    98%   100->106
+---------------------------------------------------------------------------------
+TOTAL                                  2000    133    468     49    92%
+
+16 files skipped due to complete coverage.
+```
+
+Da rifare con il punteggio di mutazione (T3), che dice se questi rami sono
+anche controllati e non solo eseguiti.
 
 ## Da verificare sulla macchina vera
 
