@@ -306,6 +306,9 @@ CI #123 (2b51229) verde su tutti i job.
      manifest). Minimo, ma la somma non torna su quei campioni.
   C) Abbassare il guadagno di tutti gli stem: vietato da §5.7 regola 5.
   Raccomandazione: **A** (è l'unica che tiene l'invariante, cuore di §10.2).
+  FATTO 2026-12-02 l'avviso, che serve sia ad A sia a B: "warn.clipped" per
+  ogni stem con picco oltre 0 dBFS (test_pipeline_fake.py::
+  test_stem_over_full_scale_warns, falliva prima). Suite: win 1278 passed/4 skipped, legacy 1270/12. Resta la scelta A/B.
 - **D-b, MP3 con intestazione Xing che mente.** libsndfile si fida del
   conteggio dei frame: se è in eccesso un file di 2 s esce "troppo lungo",
   se è in difetto l'audio si accorcia senza avviso (88200 → 43272 campioni).
@@ -325,6 +328,29 @@ CI #123 (2b51229) verde su tutti i job.
   riportare packaging/build/machine-report-<profilo>.txt. Da guardare in
   particolare: il picco di RAM del brano da 29 minuti col modello vero sul
   Mac Intel da 8 GB (test_soak per ora misura solo su Windows).
+
+## Piano notturno 2-3 dicembre (l'utente: tutto l'uso fino alle 08:00)
+
+Tre finestre: ~21:20-02:20, ~02:20-07:20, 07:20-08:00. In ordine, un pezzo
+alla volta, ognuno col suo test che fallisce prima, suite intere e push:
+
+1. T3c (mutmut su assemble/passes, in corso) e avviso di saturazione (fatto,
+   da committare dopo le suite).
+2. N1 Test lenti veri su Windows: `-m slow` (Demucs vero su CPU, scarica i
+   pesi la prima volta) su win e legacy, in background. Riga "Test lenti" di
+   RELEASE_READINESS da STATICO a ESEGUITO per win-x64.
+3. N2 Installer sul dev-box: compilare con ISCC dall'exe del worktree,
+   installare in silenzio in una cartella di prova, --selftest sull'app
+   installata, disinstallare, nessun residuo. Solo cartelle di prova.
+4. N3 Branch `fase4/da-float32` (da fase4/audit-e-test): opzione A di D-a,
+   WAV float 32 bit quando uno stem supera 0 dBFS. Pushato, NON unito.
+5. N4 Branch `fase4/db-mp3-ffmpeg`: opzione A di D-b, MP3 dal FFmpeg
+   impacchettato. Pushato, NON unito.
+6. N5 Branch `fase4/stem-su-disco` (prototipo): stem scritti su disco per
+   blocco invece che tenuti interi in RAM; misurare il picco del brano da
+   29 minuti (oggi 3,6 GB). Pushato, NON unito.
+7. Alla fine: RELEASE_READINESS e riepilogo per l'utente (cosa c'è su
+   ciascun branch, numeri, cosa scegliere).
 
 ## Prossimo passo
 

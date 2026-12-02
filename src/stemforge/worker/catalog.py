@@ -88,6 +88,10 @@ IT: dict[str, str] = {
         "continuato sulla CPU (più lento, stesso risultato)."
     ),
     "warn.nearly_silent": "{file} è quasi silenzioso (picco {peak} dBFS).",
+    "warn.clipped": (
+        "{file} supera 0 dBFS (picco {peak} dBFS): nel file i picchi sono "
+        "tagliati e la somma degli stem non rifà esattamente il mix."
+    ),
     "warn.missing_input": "{label}: manca lo stem di partenza, passata saltata.",
     "warn.unavailable.drumsplit": (
         "Il dettaglio batteria non è ancora disponibile in questa versione: "
@@ -204,6 +208,10 @@ EN: dict[str, str] = {
         "(slower, same result)."
     ),
     "warn.nearly_silent": "{file} is nearly silent (peak {peak} dBFS).",
+    "warn.clipped": (
+        "{file} goes over 0 dBFS (peak {peak} dBFS): the peaks are clipped in "
+        "the file and the stems no longer add up exactly to the mix."
+    ),
     "warn.missing_input": "{label}: the source stem is missing, pass skipped.",
     "warn.unavailable.drumsplit": (
         "Drum detail is not available in this version yet: you still get "

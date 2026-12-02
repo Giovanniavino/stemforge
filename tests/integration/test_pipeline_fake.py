@@ -144,6 +144,19 @@ def test_silent_stem_warns(mix_44k, tmp_path, fake_backends):
     assert any("quasi silenzioso" in w for w in result.warnings)
 
 
+def test_stem_over_full_scale_warns(mix_44k, tmp_path, fake_backends):
+    # D-a: a 24 bit uno stem oltre 0 dBFS satura e la somma non torna; va detto
+    coeffs = {K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3}
+    cache, _fake = fake_backends(coeffs=coeffs)
+    result = run_job(
+        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS),
+        emit=lambda m: None, backends=cache,
+    )
+    clipped = [w for w in result.warnings if "vocals.wav" in w and "0 dBFS" in w]
+    assert len(clipped) == 1, result.warnings
+    assert not any("drums.wav" in w and "0 dBFS" in w for w in result.warnings)
+
+
 def test_flac_output(mix_44k, tmp_path, fake_backends):
     cache, _fake = fake_backends()
     result = run_job(

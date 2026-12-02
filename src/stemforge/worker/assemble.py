@@ -162,6 +162,8 @@ def write_all(
     for w in written:
         if w.nearly_silent:
             warnings.append(t("warn.nearly_silent", file=w.path.name, peak=f"{w.peak_dbfs:.0f}"))
+        elif w.peak_dbfs > 0.0:  # il picco è del float: nel file a 24 bit è tagliato (D-a)
+            warnings.append(t("warn.clipped", file=w.path.name, peak=f"{w.peak_dbfs:+.1f}"))
     folder.write_manifest(
         out_dir=out_dir,
         source_name=job.source.name,
