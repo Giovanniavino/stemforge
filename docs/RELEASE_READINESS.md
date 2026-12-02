@@ -15,7 +15,7 @@ Nessuna release è stata pubblicata e main non è stato toccato.
 **Non pronto per il rilascio.** Su Windows il codice e il pacchetto
 reggono la batteria eseguita qui. Restano da fare: tutto quello che
 riguarda macOS e Linux, che qui non è stato eseguito; il giro della CI
-sul branch, che era rossa dal giro #93 per una dipendenza di test mancante (corretto, da riconfermare); le
+del branch ora è verde (#123) ma copre solo i test veloci, non build, pacchetti e selftest di macOS e Linux; le
 prove a mano della checklist. Mancano anche due decisioni dell'utente
 (clipping oltre 0 dBFS con PCM 24 bit, MP3 con intestazione Xing
 corrotta).
@@ -25,7 +25,7 @@ corrotta).
 | Criterio | Profilo | Stato | Dettaglio |
 |---|---|---|---|
 | Test veloci verdi | win-x64 | ESEGUITO | win (Py3.12, torch 2.10) e legacy (Py3.11, torch 2.2.2) sul dev-box Windows, ultimo giro 2026-12-02 con l'exe costruito nel worktree: win 1253 passed/4 skipped, legacy 1245/12, più l'unico rosso (scansione TLS che leggeva anche packaging/dist) corretto e rilanciato a parte su entrambe (10 passed). 12 giri in ordine casuale (T8a). |
-| Test veloci verdi | mac-arm64, legacy-intel, linux-x64 | STATICO | job `test` di ci.yml (macos-15, macos-15-intel, ubuntu-24.04). La CI del branch era rossa dal giro #93 (hypothesis non installato dalla CI, vedi STATO_FASE4); corretto, esito del giro nuovo da leggere. |
+| Test veloci verdi | mac-arm64, legacy-intel, linux-x64 | ESEGUITO (CI) | giro #123 di ci.yml su 2b51229 verde su tutti i job (macos-15, macos-15-intel, ubuntu-24.04, windows-2022, compat legacy e moderno), letto su GitHub Actions il 2026-12-02. Era rossa dal #93 (hypothesis non installato dalla CI), corretto in d40135e. Runner GitHub, non le macchine vere. |
 | Test lenti (Demucs vero) verdi | tutti | STATICO | `-m slow` nei job di release.yml; qui non eseguiti in questa fase. |
 | Lock valido | tutti | STATICO | job `locks` di ci.yml e `make lock-check`; non eseguiti qui. |
 | Lock legacy-intel identico nei pin al campo | legacy-intel | STATICO | pin vincolati (Py3.11, torch/torchaudio 2.2.2, numpy<2, demucs 4.0.1, PySide6 6.4.3); test_ci_compat_stack. Il confronto col Mac mini sul campo è A MANO. |

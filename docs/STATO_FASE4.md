@@ -251,6 +251,7 @@ test_properties.py non si importava. Corretto 2026-12-02 aggiungendo
 hypothesis 6.170.27 e sortedcontainers 2.4.0 ai due file, con la guardia
 test_ci_compat_stack.py::test_ci_installs_every_dev_tool_the_tests_import
 (fallisce se un tool dev importato dai test manca da uno dei due).
+CI #123 (2b51229) verde su tutti i job.
 
 ## Instabilità trovate (anticipo di T8)
 
@@ -301,6 +302,6 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-leggere l'esito della CI sul branch (deve tornare verde dopo d40135e);
-E1 solo col via dell'utente. Coda altrimenti finita. T3 si rilancia in WSL (~/sfmut,
+E1 solo col via dell'utente; CI del branch verde dal #123 (2b51229).
+Coda altrimenti finita. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).
