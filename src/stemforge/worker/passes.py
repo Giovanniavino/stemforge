@@ -17,6 +17,7 @@ passata.
 from __future__ import annotations
 
 import logging
+import tempfile
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -57,6 +58,20 @@ def get_backend(
     return cache[key]
 
 
+def _accumulator(shape: tuple[int, int], on_disk: bool) -> np.ndarray:
+    """Dove si ricompone uno stem. A blocchi (brani lunghi o poca RAM) sta in
+    un file temporaneo mappato: le pagine le scarica il sistema sul file,
+    non in swap, e il file sparisce quando l'array non serve più (N5)."""
+    if not on_disk:
+        return np.zeros(shape, dtype=np.float32)
+    # shortcut: file nella cartella temporanea di sistema, che può stare su un
+    # disco diverso (o più piccolo) dalla cartella d'uscita, e il controllo di
+    # spazio non lo conta (~4 byte x canali x campioni per stem). Con il disco
+    # pieno Windows alza un errore, macOS/Linux danno SIGBUS: prima di unire,
+    # contarlo nel controllo di spazio
+    return np.memmap(tempfile.TemporaryFile(prefix="stemforge-"), dtype=np.float32, mode="w+", shape=shape)
+
+
 def run_pass_blocks(
     backend: Backend,
     work: np.ndarray,
@@ -83,7 +98,7 @@ def run_pass_blocks(
         result = backend.separate(chunk, wanted, block_progress, should_cancel)
         for kind, tensor in result.items():
             if kind not in outputs:
-                outputs[kind] = np.zeros((tensor.shape[0], total), dtype=np.float32)
+                outputs[kind] = _accumulator((tensor.shape[0], total), on_disk=len(parts) > 1)
             blocks.overlap_add(outputs[kind], tensor.numpy(), block)
     return outputs
 
