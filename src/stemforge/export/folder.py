@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import errno
 import math
+import re
 import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -45,9 +46,24 @@ def rms_dbfs(audio: np.ndarray) -> float:
     return dbfs(float(np.sqrt(np.mean(np.square(audio, dtype=np.float64)))))
 
 
+_WIN_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_WIN_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"{p}{i}" for p in ("COM", "LPT") for i in range(1, 10)}
+
+
+def _folder_name(source_name: str) -> str:
+    """Nome valido su Windows qualunque cosa arrivi: niente "." o "..",
+    caratteri vietati, punto/spazio finali (Windows li toglie) o device."""
+    # 120 byte: lascia posto al suffisso e sta sotto MAX_PATH senza percorsi lunghi
+    name = Path(source_name).stem.encode("utf-8")[:120].decode("utf-8", "ignore")
+    name = _WIN_FORBIDDEN.sub("_", name).rstrip(". ")
+    if not name or name.split(".")[0].rstrip(" ").upper() in _WIN_RESERVED:
+        name = f"_{name}"
+    return name
+
+
 def allocate_out_dir(base: Path, source_name: str) -> Path:
     """Cartella del job, con suffisso " (2)", " (3)"... in collisione."""
-    stem_name = Path(source_name).stem
+    stem_name = _folder_name(source_name)
     candidate = base / stem_name
     counter = 2
     while candidate.exists():
