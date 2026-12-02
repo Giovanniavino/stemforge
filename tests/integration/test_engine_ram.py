@@ -139,3 +139,23 @@ def test_writing_a_stem_does_not_copy_it(tmp_path):
     assert np.abs(back.T - stem).max() < 1e-6  # 24 bit
     assert written.peak_dbfs == folder.dbfs(float(np.abs(stem).max()))
     assert abs(written.rms_dbfs - folder.dbfs(float(np.sqrt(np.mean(stem.astype(np.float64) ** 2))))) < 1e-9
+
+
+def test_progress_across_blocks_climbs_to_one():
+    # T3c: a blocchi l'avanzamento di ogni blocco è una fetta della passata
+    from stemforge.worker.passes import run_pass_blocks
+
+    class HalfwayEcho(_EchoBackend):
+        def separate(self, audio, wanted, on_progress, should_cancel):
+            on_progress(0.5)
+            on_progress(1.0)
+            return super().separate(audio, wanted, on_progress, should_cancel)
+
+    frames = int(60.0 * SR)
+    available = int((blocks.PASS_FIXED_BYTES + 30.0 * blocks.PASS_BYTES_PER_AUDIO_S) / blocks.RAM_FRACTION)
+    backend, seen = HalfwayEcho(), []
+    run_pass_blocks(backend, np.zeros((2, frames), dtype=np.float32), frozenset({K.VOCALS}),
+                    seen.append, lambda: False, lambda: available)
+    n = len(backend.chunk_frames)
+    assert n > 1, "premessa: a blocchi"
+    assert seen == [(i + v) / n for i in range(n) for v in (0.5, 1.0)]

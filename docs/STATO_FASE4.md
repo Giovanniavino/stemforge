@@ -278,9 +278,13 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   dopo averlo messo a "cpu", lookup in stage1 (il 1° stadio copia sempre in
   stems), testi del log. Il 2026-12-03 anche get_backend: test che il
   modello in cache si riusa e che si costruisce con la qualità del device
-  (fp16 solo su CUDA); uccide 4 mutanti su 4 provati. Non verificati a
-  mano: run_pass_blocks (5), assemble_outputs (2). Suite: win 1288 passed/4
-  skipped, legacy 1280/12.
+  (fp16 solo su CUDA); uccide 4 mutanti su 4 provati. Poi run_pass_blocks:
+  test_engine_ram::test_progress_across_blocks_climbs_to_one (l'avanzamento
+  di ogni blocco è una fetta della passata) uccide i 3 mutanti
+  dell'avanzamento; il budget a 0 lo uccideva già test_engine_ram.
+  assemble_outputs: stage1.clear() e del stems[...] liberano solo RAM,
+  equivalenti per l'uscita. Suite: win 1289 passed/4 skipped, legacy
+  1281/12.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
