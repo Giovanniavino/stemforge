@@ -139,3 +139,22 @@ def test_writing_a_stem_does_not_copy_it(tmp_path):
     assert np.abs(back.T - stem).max() < 1e-6  # 24 bit
     assert written.peak_dbfs == folder.dbfs(float(np.abs(stem).max()))
     assert abs(written.rms_dbfs - folder.dbfs(float(np.sqrt(np.mean(stem.astype(np.float64) ** 2))))) < 1e-9
+
+
+def test_block_stems_go_to_disk_only_if_the_temp_volume_has_room(monkeypatch):
+    # N5: un file mappato su un disco pieno non dà un errore ma un crash
+    # (SIGBUS su macOS/Linux): senza posto, gli stem restano in RAM come prima
+    from stemforge.worker import passes
+
+    frames = int(60.0 * SR)
+    wanted = frozenset({K.VOCALS, K.DRUMS})
+    available = int((blocks.PASS_FIXED_BYTES + 30.0 * blocks.PASS_BYTES_PER_AUDIO_S) / blocks.RAM_FRACTION)
+    work = np.zeros((2, frames), dtype=np.float32)
+    needed = len(wanted) * work.nbytes
+    # due volte gli accumulatori: dopo ci vanno anche gli stem scritti
+    for free, on_disk in ((2 * needed, False), (2 * needed + 1, True)):
+        monkeypatch.setattr(passes, "_temp_free_bytes", lambda: free)
+        backend = _EchoBackend()
+        out = passes.run_pass_blocks(backend, work, wanted, lambda v: None, lambda: False, lambda: available)
+        assert len(backend.chunk_frames) > 1, "premessa: a blocchi"
+        assert {isinstance(o, np.memmap) for o in out.values()} == {on_disk}, free

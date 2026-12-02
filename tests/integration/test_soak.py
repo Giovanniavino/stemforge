@@ -169,5 +169,6 @@ def test_a_29_minute_song_goes_through_in_blocks(tmp_path: Path):
         for s in stems.values():
             s.close()
     # memoria privata: 3,9 GB con gli stem ricomposti in RAM, 1,8 GB con gli
-    # accumulatori su file mappato (N5, 2026-12-02): oltre 2,5 GB sono tornati in RAM
+    # accumulatori su file mappato (N5, 2026-12-02): oltre 2,5 GB sono tornati in RAM.
+    # Servono ~5 GB liberi nella cartella temporanea, se no restano in RAM apposta
     assert peak_mb < 2560, f"worker a {peak_mb:.0f} MB su un brano da 29 minuti"

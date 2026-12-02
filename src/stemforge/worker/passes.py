@@ -17,6 +17,7 @@ passata.
 from __future__ import annotations
 
 import logging
+import shutil
 import tempfile
 from dataclasses import dataclass, field
 from typing import Callable
@@ -64,12 +65,14 @@ def _accumulator(shape: tuple[int, int], on_disk: bool) -> np.ndarray:
     non in swap, e il file sparisce quando l'array non serve più (N5)."""
     if not on_disk:
         return np.zeros(shape, dtype=np.float32)
-    # shortcut: file nella cartella temporanea di sistema, che può stare su un
-    # disco diverso (o più piccolo) dalla cartella d'uscita, e il controllo di
-    # spazio non lo conta (~4 byte x canali x campioni per stem). Con il disco
-    # pieno Windows alza un errore, macOS/Linux danno SIGBUS: prima di unire,
-    # contarlo nel controllo di spazio
+    # shortcut: lo spazio si controlla alla creazione (run_pass_blocks); se un
+    # altro programma riempie il disco durante il job, macOS/Linux danno SIGBUS.
+    # Da chiudere con una preallocazione (posix_fallocate) se capita
     return np.memmap(tempfile.TemporaryFile(prefix="stemforge-"), dtype=np.float32, mode="w+", shape=shape)
+
+
+def _temp_free_bytes() -> int:
+    return shutil.disk_usage(tempfile.gettempdir()).free
 
 
 def run_pass_blocks(
@@ -88,6 +91,10 @@ def run_pass_blocks(
         available_memory(), blocks.output_bytes(len(wanted), work.shape[0], total)
     )
     parts = blocks.split_blocks(total, backend.samplerate, budget)
+    # a blocchi gli stem si ricompongono su file, se il volume temporaneo li
+    # contiene due volte: dopo vanno scritti gli stem a 24 bit (3/4 di loro),
+    # e di solito il volume è lo stesso. Altrimenti in RAM come prima (N5)
+    on_disk = len(parts) > 1 and _temp_free_bytes() > 2 * len(wanted) * work.nbytes
     outputs: dict[StemKind, np.ndarray] = {}
     for index, block in enumerate(parts):
         chunk = torch.from_numpy(np.ascontiguousarray(work[:, block.start : block.end]))
@@ -98,7 +105,7 @@ def run_pass_blocks(
         result = backend.separate(chunk, wanted, block_progress, should_cancel)
         for kind, tensor in result.items():
             if kind not in outputs:
-                outputs[kind] = _accumulator((tensor.shape[0], total), on_disk=len(parts) > 1)
+                outputs[kind] = _accumulator((tensor.shape[0], total), on_disk=on_disk)
             blocks.overlap_add(outputs[kind], tensor.numpy(), block)
     return outputs
 
