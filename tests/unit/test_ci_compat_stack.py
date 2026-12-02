@@ -53,3 +53,21 @@ def test_torch_comes_as_cpu_build():
     text = COMPAT.read_text(encoding="utf-8")
     assert re.search(r"^torch==2\.2\.2\+cpu$", text, re.M)
     assert re.search(r"^torchaudio==2\.2\.2\+cpu$", text, re.M)
+
+
+def test_ci_installs_every_dev_tool_the_tests_import():
+    """L'extra dev di pyproject non lo installa la CI: un import di test che
+    sta solo lì rompe la raccolta su ogni runner (hypothesis, T1b)."""
+    import tomllib
+
+    dev = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    names = [re.split(r"[=<>;\s]", req, maxsplit=1)[0]
+             for req in dev["project"]["optional-dependencies"]["dev"]]
+    tests = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "tests").rglob("*.py"))
+    imported = [n for n in names
+                if re.search(rf"^\s*(import|from) {n.replace('-', '_')}\b", tests, re.MULTILINE)]
+    assert "hypothesis" in imported  # la guardia vede davvero gli import
+    for path in (ROOT / "packaging" / "requirements-build.txt", COMPAT):
+        pinned = path.read_text(encoding="utf-8")
+        missing = [n for n in imported if not re.search(rf"^{re.escape(n)}==", pinned, re.MULTILINE)]
+        assert missing == [], f"{path.name} non installa {missing}"

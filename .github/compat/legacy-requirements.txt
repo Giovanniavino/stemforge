@@ -44,6 +44,8 @@ sympy==1.14.0
 typing-extensions==4.16.0
 # solo per eseguire i test (packaging/requirements-build.txt), non nel lock
 pytest==9.2.0
+hypothesis==6.170.27
+sortedcontainers==2.4.0
 iniconfig==2.3.1
 packaging==26.3
 pluggy==1.7.0

@@ -220,6 +220,17 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
+## CI rossa sul branch (trovata in D1)
+
+Dal commit di T1b (CI #93) ogni giro falliva con codice 2 su tutti i
+runner: hypothesis stava solo nell'extra dev di pyproject, mentre la CI
+installa gli strumenti di test da packaging/requirements-build.txt e la
+pila legacy da .github/compat/legacy-requirements.txt, quindi
+test_properties.py non si importava. Corretto 2026-12-02 aggiungendo
+hypothesis 6.170.27 e sortedcontainers 2.4.0 ai due file, con la guardia
+test_ci_compat_stack.py::test_ci_installs_every_dev_tool_the_tests_import
+(fallisce se un tool dev importato dai test manca da uno dei due).
+
 ## Instabilità trovate (anticipo di T8)
 
 - `test_pipeline_fake.py::test_silent_stem_warns` falliva se girava dopo
