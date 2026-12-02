@@ -77,6 +77,7 @@ class WorkerBridge(QObject):
         process.readyReadStandardOutput.connect(self._on_stdout)
         process.readyReadStandardError.connect(self._on_stderr)
         process.finished.connect(self._on_finished)
+        self._buffer = ""
         self._stderr_tail = ""
         self._outcome = None
         process.start()

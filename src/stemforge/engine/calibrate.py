@@ -41,6 +41,8 @@ def load_rates() -> dict[str, float]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return dict(DEFAULT_RATES)
+    if not isinstance(data, dict):
+        return dict(DEFAULT_RATES)
     rates = dict(DEFAULT_RATES)
     for key, value in data.items():
         if key in rates and isinstance(value, (int, float)) and value > 0:

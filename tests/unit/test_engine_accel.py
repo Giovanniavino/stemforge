@@ -95,3 +95,10 @@ def test_explicit_devices_never_run_the_validation(requested):
     assert calibrate.resolve_job_device(requested, probe=probe, **_present("cuda")) == requested
     assert not probe.calls
     assert device.load_verdict("cuda") is None
+
+
+def test_rates_ignore_a_json_that_is_not_a_dict(tmp_path, monkeypatch):
+    path = tmp_path / "calibration.json"
+    path.write_text("[1, 2]", encoding="utf-8")
+    monkeypatch.setattr(calibrate, "calibration_path", lambda: path)
+    assert calibrate.load_rates() == calibrate.DEFAULT_RATES
