@@ -148,3 +148,18 @@ def test_cancel_reaches_the_second_stage(mix_44k, tmp_path, fake_backends):
         run_job(job, emit=lambda m: None, should_cancel=lambda: len(vocalsplit.progress) >= 2,
                 backends=cache)
     assert len(vocalsplit.progress) == 2, "il 2° stadio deve fermarsi al chunk dopo l'annullamento"
+
+
+def test_get_backend_reuses_the_cache_and_builds_with_the_device_quality(monkeypatch):
+    from stemforge.engine.contract import effective_quality
+    from stemforge.worker import passes
+
+    built: list[tuple] = []
+    monkeypatch.setattr(passes, "create_backend", lambda *args: built.append(args) or object())
+    cached = object()
+    cache = {("demucs4", "htdemucs_ft", "cpu", "best"): cached}
+    assert passes.get_backend(cache, "demucs4", "htdemucs_ft", "cpu", "best") is cached
+    assert built == []  # mai ricostruire un modello già in memoria
+    fresh = passes.get_backend(cache, "demucs4", "htdemucs_ft", "cuda", "balanced")  # fp16 solo qui
+    assert built == [("demucs4", "htdemucs_ft", "cuda", effective_quality("balanced", "cuda"))]
+    assert cache[("demucs4", "htdemucs_ft", "cuda", "balanced")] is fresh

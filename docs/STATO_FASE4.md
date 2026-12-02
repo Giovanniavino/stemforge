@@ -276,9 +276,11 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   Equivalenti: dereverb=None nel manifest (il campo si scrive solo se
   vero), durata a 4 decimali con file di secondi interi, run_on(state.device)
   dopo averlo messo a "cpu", lookup in stage1 (il 1° stadio copia sempre in
-  stems), testi del log. Non verificati a mano: get_backend (6),
-  run_pass_blocks (5), assemble_outputs (2). Suite: win 1287 passed/4
-  skipped, legacy 1279/12.
+  stems), testi del log. Il 2026-12-03 anche get_backend: test che il
+  modello in cache si riusa e che si costruisce con la qualità del device
+  (fp16 solo su CUDA); uccide 4 mutanti su 4 provati. Non verificati a
+  mano: run_pass_blocks (5), assemble_outputs (2). Suite: win 1288 passed/4
+  skipped, legacy 1280/12.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
