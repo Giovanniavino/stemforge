@@ -147,7 +147,8 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   ~1,4 GB e cadeva con poca memoria libera (WSL+mutmut accesi): ora a 1 kHz,
   stessi blocchi. test_installer_script_compiles (seme 101, win) da solo
   passa: causa non ancora vista, rilanciare la suite col seme 101 salvando
-  l'output intero.
+  l'output intero. Semi 303-606: tutti verdi su entrambe le pile (404-606
+  già coi test di T3: win 1251 passed/4 skipped, legacy 1243/12).
 - [x] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
   marker `soak`, RSS/file aperti/processi figli monitorati.
   — FATTO in parte 2026-12-02: tests/integration/test_soak.py (marker `soak`,
