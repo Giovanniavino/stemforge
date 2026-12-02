@@ -42,10 +42,10 @@ def _load_model(model_name: str):
 
     target = models_dir()
     target.mkdir(parents=True, exist_ok=True)
-    # demucs scarica nel torch hub e verifica gli hash incorporati nei
-    # nomi dei checkpoint del remote ufficiale (§9.2).
+    # stessa cartella e stesso remote di demucs, ma ogni checkpoint si
+    # verifica con l'hash e si carica con load_checkpoint (§9.2, T7b)
     torch.hub.set_dir(str(target))
-    from demucs.pretrained import get_model
+    from stemforge.engine.compat import get_demucs_model as get_model
 
     try:
         model = get_model(model_name)
