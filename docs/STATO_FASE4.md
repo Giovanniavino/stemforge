@@ -224,6 +224,6 @@ Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
-col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: finire
+col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
 T8b2 (brano da 29 minuti), poi T9, D1. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).
