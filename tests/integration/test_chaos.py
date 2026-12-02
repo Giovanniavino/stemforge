@@ -21,14 +21,15 @@ CHILD = Path(__file__).parent / "ui_job_child.py"
 pytestmark = pytest.mark.chaos
 
 
-@pytest.mark.parametrize("point", ["loading", "inference"])
+@pytest.mark.parametrize("point", ["loading", "inference", "writing", "cleanup"])
 def test_killed_worker_leaves_nothing_behind(qapp, tmp_path: Path, mix_44k: Path,
                                              monkeypatch: pytest.MonkeyPatch, point):
     from stemforge.model.job import SeparationJob
     from stemforge.model.stem import StemKind
     from stemforge.ui import bridge
 
-    monkeypatch.setattr(bridge, "worker_command", lambda: [sys.executable, str(CHILD)])
+    command = [sys.executable, str(CHILD), "--slow-write"]
+    monkeypatch.setattr(bridge, "worker_command", lambda: command)
     worker = bridge.WorkerBridge()
     started: list[str] = []
     failed: list[str] = []
@@ -42,10 +43,23 @@ def test_killed_worker_leaves_nothing_behind(qapp, tmp_path: Path, mix_44k: Path
         if value > 0.3 and worker._process is not None:
             worker._process.kill()
 
-    if point == "loading":
-        worker.started.connect(kill_at_loading)
-    else:
-        worker.progress.connect(kill_at_inference)
+    def kill_at_writing(_label: str, index: int, count: int) -> None:
+        if index == count and count > 1:  # la fase di scrittura è l'ultima (assemble.py)
+            worker._process.kill()
+
+    def kill_at_cleanup(_label: str, index: int, count: int) -> None:
+        if index == count and count > 1:
+            # stem già su disco, manifest non ancora: sembra un risultato valido
+            deadline = time.monotonic() + 10
+            while not list(Path(started[0]).glob("*.wav")):
+                assert time.monotonic() < deadline, "gli stem non sono mai stati scritti"
+                QTest.qWait(10)
+            worker._process.kill()
+
+    kill = {"loading": kill_at_loading, "inference": kill_at_inference,
+            "writing": kill_at_writing, "cleanup": kill_at_cleanup}[point]
+    signal = {"loading": worker.started, "inference": worker.progress}.get(point, worker.phase)
+    signal.connect(kill)
     out = tmp_path / "out"
     out.mkdir()
     worker.start_job(SeparationJob(source=mix_44k, wanted=(StemKind.VOCALS,),
