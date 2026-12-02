@@ -9,6 +9,8 @@ import pytest
 
 from stemforge.engine.planner import (
     DEFAULT_RATES,
+    demucs_factors,
+    estimate_pass_seconds,
     estimate_seconds,
     plan,
     subtraction_terms,
@@ -151,6 +153,17 @@ def test_dereverb_alone_computes_vocals():
     assert backends_of(p) == ["demucs4", "dereverb"]
 
 
+def test_passes_carry_what_the_worker_and_the_screen_need():
+    """Etichette (mostrate in §8.3), modello e modo dei secondi stadi (T3)."""
+    p = plan(make_job(K.VOCALS, K.KICK, K.LEAD_VOCALS, dereverb=True))
+    assert p.dereverb is True
+    assert [x.label for x in p.passes] == [
+        "Separazione", "Dettaglio batteria", "De-riverbero voce", "Dettaglio voce"]
+    for second in p.passes[1:]:
+        assert (second.model, second.mode, second.rate_key) == (second.backend, "full", second.backend)
+    assert plan(make_job(K.GUITAR)).passes[0].label == "Separazione"  # anche col 6s
+
+
 # --- sottrazione senza doppi conteggi ------------------------------------
 
 
@@ -166,6 +179,12 @@ def test_subtraction_uses_derived_when_base_missing():
 
 def test_subtraction_ignores_residuals():
     assert subtraction_terms((K.OTHER, K.INSTRUMENTAL)) == ()
+
+
+def test_subtraction_keeps_going_after_a_skipped_stem():
+    # un residuo o un derivato coperto a metà lista non ferma il conto (T3)
+    assert subtraction_terms((K.OTHER, K.VOCALS)) == (K.VOCALS,)
+    assert subtraction_terms((K.DRUMS, K.KICK, K.BASS)) == (K.DRUMS, K.BASS)
 
 
 # --- stima: il tempo scala con quanto si chiede (O7) ---------------------
@@ -192,6 +211,18 @@ def test_best_costs_more_than_balanced():
     assert best > 10 * balanced
 
 
+def test_quality_factor_is_relative_to_the_calibration_baseline():
+    assert demucs_factors("balanced") == pytest.approx(1.0)  # la calibrazione è a overlap 0.10
+    assert demucs_factors("best") == pytest.approx(0.90 / 0.75 * 3)  # overlap 0.25, shifts 2
+
+
+def test_pass_estimate_uses_the_measured_rate_or_the_default():
+    second = plan(make_job(K.VOCALS, K.KICK)).passes[1]
+    assert estimate_pass_seconds(second, 100.0, {second.rate_key: 0.5}, "balanced") == pytest.approx(50.0)
+    assert estimate_pass_seconds(second, 100.0, {}, "balanced") == pytest.approx(
+        100.0 * DEFAULT_RATES[second.rate_key])
+
+
 def test_fast_cheaper_than_balanced():
     duration = 240.0
     fast = estimate_seconds(plan(make_job(K.VOCALS, quality="fast")), duration, DEFAULT_RATES)
@@ -216,12 +247,23 @@ def test_second_stage_adds_fraction_not_multiple():
 
 
 def test_job_rejects_duplicates():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="stem duplicato: vocals"):
         make_job(K.VOCALS, K.VOCALS)
 
 
 def test_job_rejects_empty():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="nessuno stem richiesto"):
         SeparationJob(
             source=Path("x.wav"), wanted=(), quality="best", out_dir=Path("out")
         )
+
+
+@pytest.mark.parametrize(("field", "message"), [
+    ("quality", "quality sconosciuta: 'turbo'"),
+    ("fmt", "formato sconosciuto: 'turbo'"),
+    ("device", "device sconosciuto: 'turbo'"),
+])
+def test_job_says_which_value_is_unknown(field, message):
+    fields = {"quality": "best", field: "turbo"}
+    with pytest.raises(ValueError, match=message):
+        SeparationJob(source=Path("x.wav"), wanted=(K.VOCALS,), out_dir=Path("out"), **fields)

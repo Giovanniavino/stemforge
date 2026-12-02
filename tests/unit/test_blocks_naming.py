@@ -34,10 +34,14 @@ def test_long_file_splits_with_overlap():
 def test_overlap_add_reconstructs_identity():
     # rampe complementari: se i blocchi portano lo stesso segnale,
     # la ricomposizione è il segnale, esattamente (w + (1-w) = 1).
-    frames = int(44100 * (BLOCK_THRESHOLD_S + 120))
+    # 1 kHz: stessi blocchi in secondi; a 44,1 kHz il test chiedeva ~1,4 GB
+    # e cadeva (T8a) quando la macchina aveva poca memoria libera
+    rate = 1000
+    frames = int(rate * (BLOCK_THRESHOLD_S + 120))
     rng = np.random.default_rng(seed=1)
     signal = rng.standard_normal((2, frames)).astype(np.float32)
-    blocks = split_blocks(frames, 44100)
+    blocks = split_blocks(frames, rate)
+    assert len(blocks) > 1 and blocks[1].fade_in > 0  # le rampe ci sono davvero
     out = np.zeros_like(signal)
     for block in blocks:
         overlap_add(out, signal[:, block.start : block.end], block)

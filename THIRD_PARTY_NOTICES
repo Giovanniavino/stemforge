@@ -501,3 +501,17 @@ PART 3 — NATIVE LIBRARIES, RUNTIMES AND TOOLS IN THE PACKAGE
              https://github.com/pytest-dev/pytest-cov, https://github.com/nedbat/coveragepy,
              https://github.com/pytest-dev/pytest-randomly,
              https://github.com/pytest-dev/pytest-repeat
+
+[Development-only mutation testing — NOT in any package, Linux/macOS only]
+  versions : mutmut 3.10.0 and its dependencies click 8.5.1, libcst 1.9.0, textual 8.2.8,
+             rich 15.0.0, markdown-it-py 4.3.0, mdit-py-plugins 0.7.0, linkify-it-py 2.2.0,
+             mdurl 0.1.2, platformdirs 4.14.9, PyYAML 6.0.4, setproctitle 1.3.8,
+             typing_extensions 4.16.0; the "dev" extra of pyproject.toml (not on Windows:
+             mutmut needs fork, it runs in WSL)
+  license  : mutmut: BSD-3-Clause; click: BSD-3-Clause; libcst: MIT (parts PSF-2.0);
+             textual, rich, markdown-it-py, mdit-py-plugins, linkify-it-py, mdurl,
+             platformdirs, PyYAML: MIT; setproctitle: BSD-3-Clause; typing_extensions: PSF-2.0
+  note     : mutation score of the pure modules (T3) on the developer's machine; nothing of
+             them is installed by a lock file or bundled into the application
+  source   : https://github.com/boxed/mutmut, https://github.com/Instagram/LibCST,
+             https://github.com/Textualize/textual

@@ -129,13 +129,25 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   test_ui_density/test_ui_access; aggiungere solo ciò che manca.
   — FATTO 2026-12-02: già coperto da test_ui_density.py (pseudo-lingua +40%,
   scala testo e QT_SCALE_FACTOR 1.0/1.5/2.0). Nessun codice.
-- [ ] **T3** Mutation testing sui moduli puri (≥ 90%). Chiedere prima:
+- [x] **T3** Mutation testing sui moduli puri (≥ 90%). Chiedere prima:
   mutmut è una dipendenza nuova e non gira su Windows nativo (WSL o CI).
-  BLOCCATO 2026-12-02: mutmut 3 vuole fork (no Windows nativo); in WSL Ubuntu
-  c'è Python 3.12 ma senza pip né venv: serve `sudo apt install
-  python3.12-venv python3-pip` (password dell'utente).
+  — FATTO 2026-12-02: mutmut 3.10.0 in WSL Ubuntu (Python 3.12, venv in
+  ~/sfmut) su model/, engine/planner.py, worker/protocol.py coi loro test
+  unitari: primo giro 460/508 (90,6%), dopo i test nuovi 501/508 (98,6%).
+  Uccisi: subtraction_terms continue→break, fattore di overlap, stima con
+  tariffa misurata/predefinita, modello/modo/etichette dei secondi stadi,
+  flag dereverb, messaggi di validazione del job, decode di JSON non-oggetto
+  (`[1, 2]` arriverebbe a .pop). Restano 7: indentazione del manifest (3,
+  solo forma), testo dell'errore di schema (1), equivalenti (3). Dettagli e
+  comando in TEST_REPORT. export/ non mutato: folder.py mescola I/O.
 - [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
   chiedere prima), in background; ogni instabile reso deterministico.
+  IN CORSO 2026-12-02: 6 semi × 2 pile (101…606). Trovati finora:
+  test_overlap_add_reconstructs_identity (semi 202, win e legacy) chiedeva
+  ~1,4 GB e cadeva con poca memoria libera (WSL+mutmut accesi): ora a 1 kHz,
+  stessi blocchi. test_installer_script_compiles (seme 101, win) da solo
+  passa: causa non ancora vista, rilanciare la suite col seme 101 salvando
+  l'output intero.
 - [x] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
   marker `soak`, RSS/file aperti/processi figli monitorati.
   — FATTO in parte 2026-12-02: tests/integration/test_soak.py (marker `soak`,
@@ -201,6 +213,6 @@ Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
-col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: T8a
-(pytest-randomly e pytest-repeat già nell'extra dev), poi T3 appena l'utente
-ha installato venv/pip in WSL, poi T8b2, T9.
+col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: finire
+T8a (leggere scratchpad t8a.txt o rilanciare i semi rimasti; seme 101 con
+output intero per l'installer), poi T8b2, T9.

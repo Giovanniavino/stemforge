@@ -20,7 +20,7 @@ riga: dove scrivo "parziale" il blocco che lo chiude verifica prima cosa c'è.
 |---|---|---|
 | T1 Proprietà ed esaustività | `test_planner.py`: ~16 casi scelti a mano (sotto-modelli, 6s, derivati, dereverb). `test_model.py`, `test_protocol.py`, collisione di cartella in `test_blocks_naming.py`. | Enumerazione **completa** stem × preset × opzioni (nessun `itertools.product`). Nessun Hypothesis su model, manifest, naming, protocollo. |
 | T2 Corpus audio estremo | `test_engine_formats.py` (formati, sample rate, layout fino a 5.1/7.1, non finiti), `test_ffmpeg_*` (codec, demuxer, ADTS, Matroska, errori, zero byte), `test_engine_disk.py`. | Lunghezze limite (0 e 1 campione, segmento ±1, 29:59/30:00/30:01). DC, clipping oltre 0 dBFS, impulso singolo, rumore a fondo scala. File troncati ed estensione sbagliata in modo sistematico. Tag ID3 enormi o corrotti (nessun test). MP3 VBR contro CBR. |
-| T3 Mutation testing | Niente. | mutmut (o equivalente) sui moduli puri, punteggio ≥ 90%. mutmut 3 non gira su Windows nativo: probabilmente WSL o CI Linux. |
+| T3 Mutation testing | Niente. | mutmut 3.10.0 in WSL Ubuntu su model/, engine/planner.py, worker/protocol.py: 501/508 mutanti uccisi (98,6%); vedi "Mutation testing". |
 | T4 Guasti e caos | `test_cancel.py` (kill entro 1 s e pulizia), `test_ui_batch.py` (crash duro, A2), `test_engine_disk.py` (disco pieno a metà scrittura), `test_engine_ram.py`, `test_engine_accel.py`/`test_quality_device.py` (calibrazione e `device.json` corrotti, acceleratore inesatto). | Marker `chaos` vuoto. Worker ucciso in punti diversi (caricamento modello, inferenza, scrittura, pulizia). Rete che cade nel download. Pesi con SHA-256 errato. Acceleratore che fallisce **a metà** job. Due istanze. Annulla 50 volte di fila e durante il caricamento. Cartella d'uscita in sola lettura o cancellata a metà. Controllo dei processi orfani. |
 | T5 Utenti simulati sulla UI | `test_ui_smoke`, `_keyboard`, `_access`, `_density`, `_i18n`, `_theme`, `_platform`, `_responsiveness`, `test_daw_mime.py`/`_clipboard.py`. | Test a stati (sequenze casuali: drop, separa, annulla, indietro, nuovo drop durante il job, chiusura a metà). Pseudo-lingua +40% e scala 100/150/200%: da verificare quanto coprono `_density` e `_access`. |
 | T6 Macchine simulate | Due venv (`.venv-win`, `.venv-legacy`) già usate per ogni suite. `test_engine_ram.py` simula poca RAM via stima. | RAM davvero limitata (Job Object su Windows) a 4 e 8 GB, 2 core, disco lento; stima onesta (reale ≤ stima) e niente swap. |
@@ -48,6 +48,28 @@ riga: dove scrivo "parziale" il blocco che lo chiude verifica prima cosa c'è.
   completi dei 5 checkpoint.
 - **Redirect https → http** seguiti da urllib: l'integrità resta affidata al
   prefisso dell'hash.
+
+## Mutation testing (T3)
+
+mutmut 3 vuole fork: gira in WSL/Linux/macOS, non su Windows nativo. Eseguito
+il 2026-12-02 in WSL Ubuntu (Python 3.12) con questo pyproject in una copia di
+`src/` e dei test unitari dei moduli puri (test_model, test_planner,
+test_planner_exhaustive, test_protocol, test_properties):
+
+```toml
+[tool.mutmut]
+paths_to_mutate = ["src/stemforge/model/", "src/stemforge/engine/planner.py", "src/stemforge/worker/protocol.py"]
+also_copy = ["src/stemforge/__init__.py", "src/stemforge/engine/__init__.py", "src/stemforge/engine/contract.py", "src/stemforge/worker/__init__.py", "src/stemforge/export/"]
+tests_dir = ["tests/unit/"]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+```
+
+Risultato: 460/508 al primo giro, 501/508 (98,6%) dopo i test aggiunti. I 7
+sopravvissuti: `Manifest.to_json` indent 2→None/3/default (solo forma del
+file), messaggio dell'errore di schema → None (il tipo d'errore resta),
+`data.get("dereverb", False)`→None/default (bool() li rende uguali,
+equivalenti), "XX…XX" attorno a "nessuno stem richiesto" (match è una
+ricerca, equivalente per il test).
 
 ## Copertura dei rami
 

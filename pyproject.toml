@@ -41,10 +41,11 @@ ui = [
 ]
 # ruff e mypy: solo controlli statici del dev-box ("make lint"), mai nell'app
 # hypothesis, pytest-cov, pytest-randomly/-repeat: proprietà (T1), copertura (C1),
-# ordine casuale e ripetizioni (T8); solo nei test, mai nell'app
+# ordine casuale e ripetizioni (T8); mutmut: mutation testing (T3), gira solo dove
+# c'è fork (Linux/macOS/WSL); solo nei test, mai nell'app
 dev = ["pytest>=8", "pyinstaller>=6.6", "pillow>=10", "ruff==0.17.6", "mypy==2.4.1",
        "hypothesis==6.170.27", "pytest-cov==7.1.0", "pytest-randomly==5.1.0",
-       "pytest-repeat==0.9.4"]
+       "pytest-repeat==0.9.4", "mutmut==3.10.0; sys_platform != 'win32'"]
 
 [project.scripts]
 stemforge = "stemforge.cli:main"
