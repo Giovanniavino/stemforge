@@ -150,6 +150,7 @@ class WorkerBridge(QObject):
             return
         if exit_code not in (0, None):
             # il figlio è morto senza un messaggio Error (crash duro)
+            self._cleanup_partials()  # §8.3: niente stem a metà lasciati su disco
             detail = f"exit code {exit_code}"
             if self._stderr_tail.strip():
                 detail += "\n--- stderr del worker ---\n" + self._stderr_tail
