@@ -378,6 +378,17 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 6. N5 Branch `fase4/stem-su-disco` (prototipo): stem scritti su disco per
    blocco invece che tenuti interi in RAM; misurare il picco del brano da
    29 minuti (oggi 3,6 GB). Pushato, NON unito.
+   FATTO 2026-12-02 (prototipo): 30511dd su `fase4/stem-su-disco`. Nei
+   passaggi a blocchi gli stem si ricompongono in un file temporaneo
+   mappato (np.memmap) invece che in RAM. Soak 29 minuti, stessa macchina,
+   uno dopo l'altro: memoria privata del worker 3893 MB senza, 1774 MB con
+   (-54%), 62 s invece di 51. Test: accumulatore su disco che non lascia
+   file; tetto del soak abbassato a 2560 MB (misurato prima di abbassarlo,
+   col tetto nuovo non ancora rilanciato). Suite sul branch: win 1279/4,
+   legacy 1271/12. Rischio da chiudere prima di unire: lo spazio dei file
+   temporanei non è nel controllo di spazio, e su macOS/Linux un disco
+   pieno durante la scrittura di un file mappato dà SIGBUS invece di un
+   errore.
 7. Alla fine: RELEASE_READINESS e riepilogo per l'utente (cosa c'è su
    ciascun branch, numeri, cosa scegliere).
 
