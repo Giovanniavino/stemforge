@@ -50,7 +50,8 @@ class WorkerBridge(QObject):
         self._buffer = ""
         self._stderr_tail = ""
         self._cancelling = False
-        self._error_reported = False
+        # Done/Error si emettono a processo finito: chi riceve può avviare il job dopo
+        self._outcome: protocol.Done | protocol.Error | None = None
 
     # -- avvio ------------------------------------------------------------
 
@@ -77,7 +78,7 @@ class WorkerBridge(QObject):
         process.readyReadStandardError.connect(self._on_stderr)
         process.finished.connect(self._on_finished)
         self._stderr_tail = ""
-        self._error_reported = False
+        self._outcome = None
         process.start()
         return process
 
@@ -126,11 +127,8 @@ class WorkerBridge(QObject):
             self.progress.emit(message.value)
         elif isinstance(message, protocol.Warning_):
             self.warning.emit(message.message)
-        elif isinstance(message, protocol.Done):
-            self.done.emit(message.out_dir, message.manifest)
-        elif isinstance(message, protocol.Error):
-            self._error_reported = True
-            self.failed.emit(message.message, message.detail)
+        elif isinstance(message, (protocol.Done, protocol.Error)):
+            self._outcome = message
 
     def _on_finished(self, exit_code: int, _status: object) -> None:
         process, self._process = self._process, None
@@ -140,9 +138,14 @@ class WorkerBridge(QObject):
             self._cleanup_partials()
             self.cancelled.emit()
             return
-        if self._error_reported:
+        outcome, self._outcome = self._outcome, None
+        if isinstance(outcome, protocol.Done):
+            self.done.emit(outcome.out_dir, outcome.manifest)
+            return
+        if isinstance(outcome, protocol.Error):
             # il figlio ha già spiegato cosa è successo: il fallback
             # generico qui sotto lo SOVRASCRIVEREBBE nell'UI
+            self.failed.emit(outcome.message, outcome.detail)
             return
         if exit_code not in (0, None):
             # il figlio è morto senza un messaggio Error (crash duro)

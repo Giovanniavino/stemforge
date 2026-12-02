@@ -171,7 +171,6 @@ def test_bridge_does_not_overwrite_real_error(qapp, italian):
     assert received == ["Motivo vero."]
 
     # un crash duro senza Error mantiene invece il fallback generico
-    bridge._error_reported = False
     bridge._stderr_tail = "Traceback ..."
     bridge._on_finished(1, None)
     assert len(received) == 2 and "interrotto" in received[1]
