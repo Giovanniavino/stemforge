@@ -127,6 +127,51 @@ def test_corrupted_checkpoint_is_never_loaded_when_offline(tmp_path, monkeypatch
     assert not path.exists()
 
 
+class _Response:
+    """Risposta HTTP finta per il download VERO di torch.hub (T4)."""
+
+    def __init__(self, body: bytes, cut: bool) -> None:
+        import email.message
+
+        self._body, self._cut, self._sent = body, cut, False
+        self._meta = email.message.Message()
+        self._meta["Content-Length"] = str(len(body))
+
+    def __enter__(self):  # torch 2.10 la usa con "with", la 2.2.2 no
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def info(self):
+        return self._meta
+
+    def read(self, size: int = -1) -> bytes:
+        if self._sent:
+            if self._cut:
+                raise ConnectionResetError("rete caduta a metà")
+            return b""
+        self._sent = True
+        return self._body[: len(self._body) // 2] if self._cut else self._body
+
+
+@pytest.mark.parametrize("fault", ["cut", "wrong_hash"])
+def test_failed_download_leaves_no_weights_on_disk(tmp_path, monkeypatch, fault):
+    # T4: rete che cade o hash sbagliato al download -> niente file, niente .partial
+    source = _named_checkpoint(tmp_path / "server")
+    body = source.read_bytes()
+    if fault == "wrong_hash":
+        body = body[:-1] + bytes([body[-1] ^ 0xFF])
+    monkeypatch.setattr(torch.hub, "urlopen",
+                        lambda *_a, **_k: _Response(body, cut=fault == "cut"))
+    checkpoints = tmp_path / "hub" / "checkpoints"
+    repo = compat.VerifiedRemoteRepo({SIG: URL_ROOT + source.name}, checkpoints)
+
+    with pytest.raises((ConnectionResetError, RuntimeError)):
+        repo.get_model(SIG)
+    assert list(checkpoints.iterdir()) == []
+
+
 def test_unknown_signature_is_a_demucs_loading_error(tmp_path):
     repo = compat.VerifiedRemoteRepo({}, tmp_path)
 
