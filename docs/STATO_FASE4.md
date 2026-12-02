@@ -1,0 +1,50 @@
+# Stato Fase 4 — audit e test
+
+Branch: `fase4/audit-e-test` (da `integrate/v3`). Un blocco per sessione,
+nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
+
+## Coda
+
+- [x] **A1** Batch rotto dal 2° file: ui/main_window.py `_on_done`/`_on_failed`
+  avviano il job dopo mentre il worker è ancora vivo, e ui/bridge.py
+  `start_job` fa assert "un job alla volta". Il bridge tiene Done/Error e li
+  emette in `_on_finished`, a processo finito. Test: 2 file in coda con il
+  worker finto (tests/integration/ui_job_child.py), girano entrambi.
+  — FATTO 2026-12-02, commit `8818e37`. Test nuovo
+  `tests/integration/test_ui_batch.py` (fallito prima: `AssertionError: un
+  job alla volta`). Suite: win 997 passed, 90 skipped; legacy 989 passed, 98 skipped.
+- [ ] **A2** Crash duro del worker (uscita ≠ 0 senza Done): la cartella
+  parziale resta su disco, perché il bridge pulisce solo se `_cancelling`.
+  Pulisci anche in quel caso, senza che ui importi engine. Test con il worker
+  finto che esce con codice 1 a metà.
+- [ ] **A3** engine/decode.py `_is_drm`: `reason` non esiste mai, e il
+  controllo sulla stringa "DRM" scatta anche se è il nome del file a
+  contenere "DRM". Metti `reason="drm"` dove nasce la DecodeError
+  (engine/ffmpeg.py) e togli il controllo sulla stringa. Test con un file
+  chiamato "DRM test.wav".
+- [ ] **A4** engine/calibrate.py `load_rates` + ui/bridge.py `_spawn`. Se il
+  JSON è una lista, guardia `isinstance(data, dict)` come in
+  engine/device.py `_read_verdicts`; in `_spawn` azzera anche `_buffer`.
+  Test minimo per la guardia.
+- [ ] **B0** Inventario della Fase 4 (T1-T9 in
+  C:\slicer-_Tp-Mix\PROMPT_StemForge_multipiattaforma.md): per ogni T, cosa
+  c'è già (marker slow/fuzz/chaos/soak/frozen/perf, file in tests/) e cosa
+  manca. Scrivilo in docs/TEST_REPORT.md e aggiungi in coda un blocco per
+  ogni buco, già piccolo, nell'ordine T4, T2, T7, T1, T5, T3, T8, T6, T9.
+- [ ] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
+  inferenza esclusa): misura, poi aggiungi in coda i blocchi che servono.
+- [ ] **D1** Fase 5: verifica avversaria in sola lettura, poi
+  docs/RELEASE_READINESS.md.
+- [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
+  main). Chiedere prima.
+
+## Da verificare sulla macchina vera
+
+- macOS e Linux: nessun blocco di questa fase è stato eseguito lì.
+
+## Prossimo passo
+
+A2: un worker finto che scrive `Started` con una cartella reale, ci mette un
+file e poi esce con codice 1; il test deve trovare la cartella ancora lì
+(fallisce), poi in `WorkerBridge._on_finished` chiamare `_cleanup_partials()`
+anche nel ramo del crash duro (exit ≠ 0 senza Done/Error).
