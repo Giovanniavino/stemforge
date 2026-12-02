@@ -109,8 +109,16 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   preset × opzioni): modello, passate esatte, nessuna passata superflua.
   — FATTO 2026-12-02, commit `8931d80`: tests/unit/test_planner_exhaustive.py,
   196 605 piani in ~7 s; due mutanti a mano lo fanno fallire. 26 passed legacy.
-- [ ] **T1b** Hypothesis su model, manifest, naming, protocollo (andata e
+- [x] **T1b** Hypothesis su model, manifest, naming, protocollo (andata e
   ritorno). Chiedere prima: dipendenza dev nuova + THIRD_PARTY_NOTICES.
+  — FATTO 2026-12-02 (dipendenza approvata dall'utente): hypothesis 6.170.27
+  nell'extra dev + THIRD_PARTY_NOTICES. tests/unit/test_properties.py:
+  andata e ritorno di protocollo (su una riga), job e manifest; nome di
+  cartella sempre valido su Windows. BUG corretto: protocol.decode('{"type":[]}')
+  sollevava TypeError (tipo non hashable) invece di dare None. Limite noto:
+  decode non controlla i tipi dei campi (Started(out_dir=123) passa); il
+  manifest malformato solleva KeyError/TypeError, non ManifestSchemaError
+  (lo legge solo l'app, subito dopo averlo scritto).
 - [x] **T5a** Test a stati sulla UI (sequenze casuali di drop, separa,
   annulla, indietro, nuovo drop, chiusura) col worker finto.
   — FATTO 2026-12-02: tests/integration/test_ui_states.py. Passeggiate casuali
@@ -183,7 +191,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-Il primo non spuntato è T1b, ma chiede Hypothesis (dipendenza nuova): finché
-l'utente non decide sulle dipendenze dev (Hypothesis, mutmut,
-pytest-randomly/repeat, pytest-cov per T1b, T3, T8a, C1), si va avanti con
-T8b2 (brano da 29 minuti), poi T9.
+Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
+col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: T3
+(mutmut: non gira su Windows nativo, provare WSL; se non c'è, cosmic-ray o
+mutazioni a mano sui moduli puri), poi T8a, T8b2, T9, C1.
