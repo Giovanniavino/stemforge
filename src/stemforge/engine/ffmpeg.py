@@ -59,6 +59,10 @@ class FfmpegMissing(RuntimeError):
 class DecodeError(ValueError):
     """File che FFmpeg non sa leggere; il messaggio è per l'utente (§10.1)."""
 
+    def __init__(self, message: str, reason: str = "") -> None:
+        super().__init__(message)
+        self.reason = reason  # "drm": decode.py lo distingue senza leggere il testo
+
 
 def _exe_name() -> str:
     return "ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
@@ -201,7 +205,8 @@ def _user_error(path: Path, stderr: str) -> DecodeError:
     if _DRM_RE.search(stderr):
         return DecodeError(
             f"{name} è protetto da DRM (per esempio un vecchio acquisto iTunes "
-            ".m4p): StemForge non può leggerlo. Usa una copia senza protezione."
+            ".m4p): StemForge non può leggerlo. Usa una copia senza protezione.",
+            reason="drm",
         )
     if "Stream #" in stderr and not _AUDIO_STREAM_RE.search(stderr):
         return DecodeError(f"{name} non contiene una traccia audio.")

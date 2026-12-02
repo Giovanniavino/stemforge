@@ -29,7 +29,9 @@ class FakeFfmpeg(types.ModuleType):
         pass
 
     class DecodeError(ValueError):
-        pass
+        def __init__(self, message: str, reason: str = "") -> None:
+            super().__init__(message)
+            self.reason = reason
 
     def __init__(self, audio=None, samplerate=44100, error=None, duration=None):
         super().__init__(FFMPEG)
@@ -100,6 +102,7 @@ def test_soundfile_formats_never_touch_ffmpeg(tmp_path, fake_ffmpeg):
         ("brano.m4p", "DRM", "err.drm"),  # FairPlay: il caso DRM reale
         ("brano.m4p", "missing", "err.ffmpeg_missing"),
         ("brano.wav", "corrupt", "err.corrupt"),  # wav rotto: libsndfile e FFmpeg d'accordo
+        ("DRM test.wav", "named", "err.corrupt"),  # "DRM" nel nome non è un DRM
         ("brano.wav", "missing", "err.corrupt"),  # libsndfile doveva bastare: è il file
         ("brano.xyz", "corrupt", "err.unsupported"),
         ("brano.xyz", "missing", "err.unsupported"),
@@ -109,7 +112,8 @@ def test_decoder_failures_become_actionable_errors(tmp_path, fake_ffmpeg, name, 
     fake = FakeFfmpeg()
     exc = {
         "missing": fake.FfmpegMissing("FFmpeg dell'app non trovato"),
-        "DRM": fake.DecodeError("brano.m4p è protetto da DRM"),
+        "DRM": fake.DecodeError("brano.m4p è protetto da DRM", reason="drm"),
+        "named": fake.DecodeError(f"{name} è danneggiato o non è un file audio"),
         "corrupt": fake.DecodeError("Invalid data found when processing input"),
     }[error]
     fake_ffmpeg(error=exc)

@@ -62,8 +62,8 @@ def _missing_decoder(path: Path, detail: str) -> UnsupportedFormatError:
 
 
 def _is_drm(exc: Exception) -> bool:
-    # `reason` se engine/ffmpeg.py la espone; "DRM" è uguale in ogni lingua
-    return getattr(exc, "reason", None) == "drm" or "DRM" in str(exc)
+    # non dal testo: "DRM" può stare anche nel nome del file
+    return getattr(exc, "reason", None) == "drm"
 
 
 def _decode_failure(path: Path, exc: Exception, detail: str) -> UnsupportedFormatError:
