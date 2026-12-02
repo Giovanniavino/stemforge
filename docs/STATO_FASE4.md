@@ -22,10 +22,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   contenere "DRM". Metti `reason="drm"` dove nasce la DecodeError
   (engine/ffmpeg.py) e togli il controllo sulla stringa. Test con un file
   chiamato "DRM test.wav".
-- [ ] **A4** engine/calibrate.py `load_rates` + ui/bridge.py `_spawn`. Se il
+- [x] **A4** engine/calibrate.py `load_rates` + ui/bridge.py `_spawn`. Se il
   JSON è una lista, guardia `isinstance(data, dict)` come in
   engine/device.py `_read_verdicts`; in `_spawn` azzera anche `_buffer`.
   Test minimo per la guardia.
+  — FATTO 2026-12-02 (prima di A2/A3: il più economico), commit `cd23e33`.
+  Test nuovo `test_rates_ignore_a_json_that_is_not_a_dict` in
+  tests/unit/test_engine_accel.py (fallito prima). Suite, con FFmpeg:
+  win 1086 passed, 2 skipped; legacy 1078 passed, 10 skipped.
 - [ ] **B0** Inventario della Fase 4 (T1-T9 in
   C:\slicer-_Tp-Mix\PROMPT_StemForge_multipiattaforma.md): per ogni T, cosa
   c'è già (marker slow/fuzz/chaos/soak/frozen/perf, file in tests/) e cosa
