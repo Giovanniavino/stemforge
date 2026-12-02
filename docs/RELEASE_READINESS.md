@@ -32,7 +32,7 @@ corrotta).
 | Pacchetto costruito | win-x64 | ESEGUITO | PyInstaller 6.22.3 dal worktree, FFmpeg LGPL incluso, 2026-12-02. L'installer Inno Setup compila (test_pkg_windows_compile; una caduta non riprodotta in T8a). |
 | Pacchetto costruito | mac-arm64, legacy-intel, linux-x64 | STATICO | release.yml (DMG, AppImage). |
 | `--selftest` verde sull'app | win-x64 | ESEGUITO | test_selftest_offline_passes contro l'exe costruito oggi. |
-| `--selftest` sul pacchetto come lo riceve l'utente | win-x64 | STATICO | release.yml: installazione silenziosa, selftest, disinstallazione. Non eseguito qui. |
+| `--selftest` sul pacchetto come lo riceve l'utente | win-x64 | ESEGUITO | 2026-12-02 sul dev-box: installer Inno Setup compilato dall'exe del worktree (137,7 MiB), packaging/ci/verify_windows_installer.py in una cartella di prova con spazi e accenti: installazione silenziosa per utente, menu Start, "Apri con" per 12 estensioni senza cambiare le predefinite, app aperta su un wav viva dopo 10 s, --selftest dell'app installata riuscito, disinstallazione pulita (registro, menu Start, cartella), modelli dell'utente intatti. Non eseguito: --matrix (cartella predefinita e percorso oltre 200 caratteri), lo fa release.yml. |
 | `--selftest` e batteria `frozen` | mac, linux | STATICO | release.yml sul DMG montato e sull'AppImage. |
 | Batteria `frozen` (T9) | win-x64 | ESEGUITO | 10 passed contro l'exe ricostruito dopo la correzione di allocate_out_dir: selftest, file rotti, m4a nel pacchetto, kill entro 1 s, nomi ostili, cartella di uscita impossibile. |
 | Nessun binario Mac oltre il macOS promesso | mac | STATICO | `make check-min-os` (11.0 arm64, 10.15 Intel) in release.yml. |

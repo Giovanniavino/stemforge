@@ -342,8 +342,17 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 3. N2 Installer sul dev-box: compilare con ISCC dall'exe del worktree,
    installare in silenzio in una cartella di prova, --selftest sull'app
    installata, disinstallare, nessun residuo. Solo cartelle di prova.
+   FATTO 2026-12-02: installer 137,7 MiB, verify_windows_installer.py senza
+   --matrix in una cartella con spazi e accenti: COLLAUDO RIUSCITO,
+   INSTALLER COLLAUDATO, nessun residuo. ISCC va lanciato con RAM libera
+   (con WSL e un gioco aperti dava "Out of memory").
 4. N3 Branch `fase4/da-float32` (da fase4/audit-e-test): opzione A di D-a,
    WAV float 32 bit quando uno stem supera 0 dBFS. Pushato, NON unito.
+   FATTO 2026-12-02: 47ca71d su `fase4/da-float32`. Tutto il brano in WAV
+   float quando uno stem supera 0 dBFS, manifest bit_depth 32, FLAC a 24
+   bit con l'avviso; regola 4 di BUILD_SPEC e README aggiornati sul branch.
+   Test test_wav_over_full_scale_goes_float_and_still_adds_up (falliva
+   prima). Suite sul branch: win 1281 passed/4 skipped, legacy 1273/12.
 5. N4 Branch `fase4/db-mp3-ffmpeg`: opzione A di D-b, MP3 dal FFmpeg
    impacchettato. Pushato, NON unito.
 6. N5 Branch `fase4/stem-su-disco` (prototipo): stem scritti su disco per
