@@ -21,11 +21,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   `test_hard_crash_removes_partial_folder` in tests/integration/test_ui_batch.py
   (fallito prima: cartella ancora su disco). Suite, con FFmpeg: win 1087 passed,
   2 skipped; legacy 1079 passed, 10 skipped.
-- [ ] **A3** engine/decode.py `_is_drm`: `reason` non esiste mai, e il
+- [x] **A3** engine/decode.py `_is_drm`: `reason` non esiste mai, e il
   controllo sulla stringa "DRM" scatta anche se è il nome del file a
   contenere "DRM". Metti `reason="drm"` dove nasce la DecodeError
   (engine/ffmpeg.py) e togli il controllo sulla stringa. Test con un file
   chiamato "DRM test.wav".
+  — FATTO 2026-12-02, commit `d120482`. Caso nuovo `DRM test.wav-named`
+  in tests/unit/test_engine_decode.py (fallito prima: err.drm). Suite, con
+  FFmpeg: win 1088 passed, 2 skipped; legacy 1080 passed, 10 skipped.
 - [x] **A4** engine/calibrate.py `load_rates` + ui/bridge.py `_spawn`. Se il
   JSON è una lista, guardia `isinstance(data, dict)` come in
   engine/device.py `_read_verdicts`; in `_spawn` azzera anche `_buffer`.
@@ -55,6 +58,6 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-A3: test con un WAV valido chiamato "DRM test.wav" che oggi viene rifiutato
-come DRM; poi `reason="drm"` dove nasce la DecodeError in engine/ffmpeg.py e
-via il controllo sulla stringa in engine/decode.py `_is_drm`.
+B0: inventario T1-T9 (C:\slicer-_Tp-Mix\PROMPT_StemForge_multipiattaforma.md,
+solo la sezione della Fase 4) contro i marker in pyproject.toml e i file in
+tests/; scrivere docs/TEST_REPORT.md e un blocco in coda per ogni buco.
