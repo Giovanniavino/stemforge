@@ -93,6 +93,22 @@ def test_gpu_out_of_memory_falls_back_without_disabling_it(accelerator, mix_44k,
     assert device.load_verdict(accelerator) is True
 
 
+def test_after_the_fallback_the_next_passes_stay_on_cpu(mix_44k, tmp_path, monkeypatch):
+    # T3c: il 2° stadio non deve tornare sull'acceleratore appena bocciato
+    from stemforge.worker.pipeline import run_job
+
+    _force_device(monkeypatch, "cuda")
+    cache, _cpu = _gpu_then_cpu("cuda", RuntimeError("cuda: operazione non supportata"))
+    vocalsplit = FakeDemucs(coeffs={K.LEAD_VOCALS: 0.5}, sources=(K.LEAD_VOCALS,))
+    cache[("vocalsplit", "vocalsplit", "cpu", "balanced")] = vocalsplit
+    job = SeparationJob(source=mix_44k, wanted=(K.LEAD_VOCALS, K.BACKING_VOCALS), quality="balanced",
+                        out_dir=tmp_path / "out", device="auto")
+    _messages, emit = collect_messages()
+    result = run_job(job, emit, backends=cache)
+    assert vocalsplit.calls, "il 2° stadio gira sulla CPU"
+    assert [w for w in result.warnings if "CUDA" in w] != [] and len(result.warnings) == 1
+
+
 def test_cpu_failure_is_not_retried(mix_44k, tmp_path, monkeypatch):
     # il ripiego è per gli acceleratori: sulla CPU un errore è l'errore
     from stemforge.worker.pipeline import run_job

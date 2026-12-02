@@ -89,6 +89,21 @@ T3b (blocks, messages, folder; solo test unitari): 342/403 uccisi (85%),
 91% esclusi i 27 senza test in WSL. T3c (assemble, passes, con i test di
 pipeline): vedi STATO_FASE4.
 
+Altre tre trappole viste in T3c:
+
+- Il tempo limite di mutmut è in secondi di CPU, e torch/numpy usano tutti
+  i core: 122 mutanti su 136 risultavano "timeout" anche se il test falliva
+  in 14 s. Si lancia con `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  OPENBLAS_NUM_THREADS=1` e `timeout_constant = 30.0` in `[tool.mutmut]`.
+- Nella copia vanno TUTTI i file di test che arrivano alle funzioni mutate
+  (grep di `run_job`, `worker.passes`, ...): mancavano test_platform e
+  test_chaos_faults, e 34 mutanti del ripiego su CPU risultavano vivi.
+- Il disco virtuale di WSL sta su C: e cresce a ogni scrittura (73,7 ->
+  78,1 GB in mezz'ora di mutmut) senza restringersi da solo: con C: quasi
+  pieno mutmut muore di SIGBUS (exit 135). Su questa macchina i mutanti
+  rimasti sono stati verificati a mano su Windows: copia di `src/`, una
+  sostituzione per volta, pytest con PYTHONPATH sulla copia.
+
 ## Copertura dei rami
 
 C1, 2026-12-02, Windows (`.venv-win`), suite veloce in ordine casuale

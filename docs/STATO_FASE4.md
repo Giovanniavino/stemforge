@@ -247,13 +247,38 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   Ora 49/52 uccisi. Conto T3b: (289 + 49 + 4 timeout) / 403 = 85%; esclusi i
   27 senza test (coperti da test_engine_disk, fuori da WSL) 91%.
   Suite: win 1275 passed/4 skipped, legacy 1267/12.
-- [ ] **T3c** Mutation testing su worker/assemble.py e worker/passes.py
+- [x] **T3c** Mutation testing su worker/assemble.py e worker/passes.py
   (stesso metodo di T3b: WSL ~/sfmut3b come modello, also_copy a cartelle
   intere + cli.py, mutmut 3.10.0 di ~/sfmut/.venv; in WSL non c'è torch,
   quindi solo i test che girano senza; se servono test d'integrazione,
   valutare torch CPU in ~/sfmut/.venv). Sospetti da verificare uno per uno
   con mutmut apply su una COPIA (mai nel worktree). Ogni test nuovo deve
   fallire col mutante; suite intere win e legacy prima del commit.
+  FATTO 2026-12-02/03. Giro mutmut in WSL (488 mutanti): 342 uccisi, 144
+  vivi, 2 timeout (sha1_of con read(0): equivalenti a un hash vuoto). I
+  vivi: in parte test mancanti nella copia (ripiego su CPU, coperto da
+  test_platform/test_chaos_faults), in parte buchi veri. WSL è morto due
+  volte di SIGBUS col disco C: pieno (ricetta in TEST_REPORT), quindi i
+  mutanti sono stati verificati a mano su Windows, uno per volta su una
+  copia di src/. Test nuovi: tests/integration/test_pipeline_derived.py (8:
+  voce principale/cori per sottrazione, batteria, 2° stadio indisponibile
+  con la voce al posto del primo derivato, manifest con sha1/durata/motore,
+  fase di scrittura ultima, avviso di quasi-silenzio con file e picco,
+  `other` da solo dal suo modello, annullamento dentro il 2° stadio) e
+  test_platform::test_after_the_fallback_the_next_passes_stay_on_cpu.
+  Uccidono, verificati uno per uno: cori = voce + principale, update(None),
+  inserimento della voce in coda o all'ultimo indice, continue->break sul
+  de-riverbero, sha1 di un file vuoto, indice della fase di scrittura,
+  arrotondamento dei picchi, `other` da solo, picco mancante nell'avviso,
+  nome del motore, avviso di stadio indisponibile, cancel non passato al
+  2° stadio, device non riportato a "cpu" dopo il ripiego, e i 5 mutanti
+  del ripiego provati (memoria, maiuscolo, cancel, acceleratore, verdetto).
+  Equivalenti: dereverb=None nel manifest (il campo si scrive solo se
+  vero), durata a 4 decimali con file di secondi interi, run_on(state.device)
+  dopo averlo messo a "cpu", lookup in stage1 (il 1° stadio copia sempre in
+  stems), testi del log. Non verificati a mano: get_backend (6),
+  run_pass_blocks (5), assemble_outputs (2). Suite: win 1287 passed/4
+  skipped, legacy 1279/12.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
@@ -352,7 +377,7 @@ CI #123 (2b51229) verde su tutti i job.
 Tre finestre: ~21:20-02:20, ~02:20-07:20, 07:20-08:00. In ordine, un pezzo
 alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 
-1. T3c (mutmut su assemble/passes, in corso) e avviso di saturazione (fatto,
+1. FATTO T3c (mutmut su assemble/passes, in corso) e avviso di saturazione (fatto,
    da committare dopo le suite).
 2. N1 Test lenti veri su Windows: `-m slow` (Demucs vero su CPU, scarica i
    pesi la prima volta) su win e legacy, in background. Riga "Test lenti" di
