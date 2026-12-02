@@ -320,6 +320,24 @@ CI #123 (2b51229) verde su tutti i job.
      si ridecodifica con FFmpeg: tocca solo i file guasti, più codice.
   C) Lasciare così, documentato.
   Raccomandazione: **A** (più semplice di B e corretta per costruzione).
+  RIVISTA 2026-12-02 dopo la prova (N4): A NON è corretta per costruzione.
+  Con l'MP3 sempre dal FFmpeg dell'app, misurato sul dev-box:
+  - conteggio Xing dimezzato: lunghezza giusta (88200) ma FFmpeg taglia il
+    padding finale dove l'intestazione dice che finisce il brano, cioè a
+    metà (campione 43272): da lì l'audio è sfasato. Peggio di oggi, perché
+    non si vede dalla lunghezza;
+  - conteggio raddoppiato: FFmpeg e libsndfile danno lo stesso (88751, il
+    padding del codificatore resta in coda, 12 ms): nessun guadagno;
+  - tag ID3 con la dimensione non syncsafe: FFmpeg non trova l'intestazione
+    LAME e non toglie il ritardo del codificatore (91008 campioni, silenzio
+    in testa), dove libsndfile oggi legge giusto (test esistente
+    test_mp3_behind_a_huge_or_broken_id3_tag_reads_whole[not_syncsafe]).
+  Branch `fase4/db-mp3-ffmpeg` quindi non pubblicato. Nuova
+  raccomandazione: **C** (documentato: solo MP3 con intestazione guasta,
+  nessun crash, e oggi il caso "in eccesso" costa 12 ms di coda), oppure
+  una B ridotta a un avviso ("lunghezza dell'MP3 incerta") quando FFmpeg e
+  libsndfile non concordano di più di un frame, che costa una decodifica
+  in più per ogni MP3. Da decidere tu.
 
 ## Da verificare sulla macchina vera
 
@@ -355,6 +373,8 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
    prima). Suite sul branch: win 1281 passed/4 skipped, legacy 1273/12.
 5. N4 Branch `fase4/db-mp3-ffmpeg`: opzione A di D-b, MP3 dal FFmpeg
    impacchettato. Pushato, NON unito.
+   PROVATO 2026-12-02 e scartato: A introduce due regressioni (vedi D-b);
+   test e misure nella nota di D-b, branch non pubblicato.
 6. N5 Branch `fase4/stem-su-disco` (prototipo): stem scritti su disco per
    blocco invece che tenuti interi in RAM; misurare il picco del brano da
    29 minuti (oggi 3,6 GB). Pushato, NON unito.
