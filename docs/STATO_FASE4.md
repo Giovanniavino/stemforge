@@ -184,8 +184,26 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   (marker slow), disco lento, swap; Linux (cgroup memory.max, probabilmente
   lo stesso buco) e macOS sulla macchina vera. Minore:
   worker/diagnostics.py:80 riporta os.cpu_count() e non i core utilizzabili.
-- [ ] **T9** Sottoinsieme di T2 e T4 contro l'exe PyInstaller (marker
+- [x] **T9** Sottoinsieme di T2 e T4 contro l'exe PyInstaller (marker
   `frozen`); batteria Mac lanciabile con un comando (da eseguire sul Mac).
+  — FATTO 2026-12-02 (Windows): in test_ci_frozen.py file rotti (vuoto,
+  solo intestazione WAV, non-audio), nomi ostili (unicode+emoji, CON,
+  punto finale) e cartella di uscita che è un file, tutti senza pesi.
+  Contro l'exe del 27/11: CON e "fine con punto." diventavano cartelle
+  (bug di T7a, già corretti nel codice). Contro un exe costruito oggi dal
+  worktree: BUG NUOVO, introdotto da T4d: con la cartella di uscita che è
+  un file il worker restava appeso (su Windows mkdir(parents=True) dà
+  FileExistsError anche quando il genitore è un file, e il ciclo dei
+  suffissi girava per sempre). Corretto creando prima la base; test che
+  falliva prima: test_blocks_naming.py::test_out_base_that_is_a_file_fails_instead_of_looping.
+  `make test-machine`: tutte le famiglie (anche slow, perf, frozen) con -k
+  e rapporto in packaging/build/machine-report-<profilo>.txt; esce rosso se
+  una famiglia è rossa (provato in WSL con VPY=false). Il giro sul Mac è
+  dell'utente: da verificare sulla macchina vera.
+  Esito con l'exe ricostruito dopo la correzione: frozen 10 passed; suite
+  win 1253 passed/4 skipped, legacy 1245/12 più un rosso nel mio test di
+  T7b (la scansione TLS leggeva anche packaging/dist, cioè torch
+  impacchettato): ora esclude dist/ e build/, 10 passed su entrambe.
 - [x] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
   inferenza esclusa): misura, poi aggiungi in coda i blocchi che servono.
   — FATTO 2026-12-02: pytest-cov 7.1.0 (dev, approvata). Rami+righe: model 97%,
@@ -194,8 +212,11 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   codice di uscita, --prepare riuscito o fallito) e
   tests/integration/test_selftest_roundtrip.py (giro di prova col worker
   finto). Elenco delle righe scoperte in docs/TEST_REPORT.md.
-- [ ] **D1** Fase 5: verifica avversaria in sola lettura, poi
+- [x] **D1** Fase 5: verifica avversaria in sola lettura, poi
   docs/RELEASE_READINESS.md.
+  — FATTO 2026-12-02: docs/RELEASE_READINESS.md, ogni criterio di M7 come
+  ESEGUITO / STATICO / A MANO. Verdetto: non pronto (macOS, Linux e CI non
+  eseguiti da qui; checklist a mano; due decisioni dell'utente).
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
@@ -236,6 +257,10 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 ## Da verificare sulla macchina vera
 
 - macOS e Linux: nessun blocco di questa fase è stato eseguito lì.
+- Sul Mac (e su Linux): `make dev`, `make build`, poi `make test-machine`;
+  riportare packaging/build/machine-report-<profilo>.txt. Da guardare in
+  particolare: il picco di RAM del brano da 29 minuti col modello vero sul
+  Mac Intel da 8 GB (test_soak per ora misura solo su Windows).
 
 ## Prossimo passo
 
@@ -244,5 +269,5 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-T9, poi D1. T3 si rilancia in WSL (~/sfmut,
+E1 (chiedere prima del merge); intanto leggere l'esito della CI sul branch. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).

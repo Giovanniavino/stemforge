@@ -17,7 +17,9 @@ import pytest
 pytestmark = pytest.mark.compat
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = sorted((ROOT / "src" / "stemforge").rglob("*.py")) + sorted((ROOT / "packaging").rglob("*.py"))
+_BUILT = (ROOT / "packaging" / "dist", ROOT / "packaging" / "build")  # librerie impacchettate, non nostre
+SOURCES = sorted((ROOT / "src" / "stemforge").rglob("*.py")) + sorted(
+    p for p in (ROOT / "packaging").rglob("*.py") if not any(p.is_relative_to(b) for b in _BUILT))
 # ognuna di queste spegne o aggira la verifica TLS, o apre un canale in chiaro
 _TLS_OFF = re.compile(
     r"_create_unverified_context|CERT_NONE|check_hostname\s*=\s*False|verify\s*=\s*False"

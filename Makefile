@@ -14,6 +14,8 @@
 #   make test-compat      il motore con il torch di QUESTO ambiente (§10.6)
 #   make test-fuzz | test-chaos | test-soak    famiglie su richiesta
 #   make test-frozen      la batteria contro l'app impacchettata (FROZEN_EXE=...)
+#   make test-machine     tutte le famiglie sulla macchina vera (Mac/Linux), rapporto in
+#                         packaging/build/machine-report-<profilo>.txt (T9)
 #   make lint             ruff + mypy --strict (regole in pyproject.toml, extra "dev")
 #   make check-workflows  actionlint (ACTIONLINT=<binario>) e regole dei workflow
 #   make lock | lock-check    rigenera | verifica i lock dei profili
@@ -85,7 +87,7 @@ PYTEST := "$(VPY)" -m pytest tests -q
 # famiglie su richiesta ancora vuote: pytest esce con 5 (nessun test), non e' un errore
 NONE_OK := || [ $$? -eq 5 ]
 
-.PHONY: dev test test-slow test-compat test-fuzz test-chaos test-soak test-perf test-frozen lint check-workflows \
+.PHONY: dev test test-slow test-compat test-fuzz test-chaos test-soak test-perf test-frozen test-machine lint check-workflows \
 	lock lock-check ffmpeg build build-release check-min-os selftest package \
 	package-legacy-intel package-mac-arm64 package-win-x64 package-linux-x64 \
 	selftest-package selftest-package-legacy-intel selftest-package-mac-arm64 \
@@ -129,6 +131,15 @@ test-perf:
 test-frozen:
 	@test -e "$(FROZEN_EXE)" || { echo "app impacchettata assente: $(FROZEN_EXE) (make build, o FROZEN_EXE=...)" >&2; exit 1; }
 	STEMFORGE_FROZEN_EXE="$(FROZEN_EXE)" $(PYTEST) -m frozen
+
+# -k: una famiglia rossa non ferma le altre; il rapporto si riporta su Windows
+MACHINE_REPORT := $(WORK)/machine-report-$(PROFILE).txt
+test-machine:
+	@mkdir -p $(WORK)
+	@# lo stato è quello di make, non di tee: una batteria rossa esce rossa
+	{ uname -a; "$(VPY)" --version; $(MAKE) -k test test-compat test-slow test-chaos test-fuzz \
+		test-soak test-perf test-frozen; echo "esito: $$?"; } 2>&1 | tee $(MACHINE_REPORT)
+	@tail -1 $(MACHINE_REPORT) | grep -qx "esito: 0"
 
 lint:
 	"$(VPY)" -m ruff check .

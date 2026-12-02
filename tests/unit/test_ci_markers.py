@@ -113,3 +113,13 @@ def test_command_line_marker_overrides_addopts(tmp_path):
     proc = _run_pytest(tmp_path, "test_families.py", "-m", "slow")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert set(re.findall(r"::test_(\w+)", proc.stdout)) == {"slow"}
+
+
+def test_machine_battery_runs_every_family_in_one_command():
+    """T9: sul Mac (o Linux) vero si lancia un comando solo, che non si ferma
+    alla prima famiglia rossa e lascia un rapporto da riportare indietro."""
+    recipe = _makefile_targets().get("test-machine")
+    assert recipe is not None, "Makefile senza test-machine (T9)"
+    assert "-k" in recipe.split() and "tee" in recipe
+    for family in ["test", *(f"test-{m}" for m in MARKERS)]:
+        assert re.search(rf"(?<![\w-]){re.escape(family)}(?![\w-])", recipe), f"test-machine senza {family}"

@@ -182,9 +182,19 @@ def test_selftest_offline_passes(frozen_exe: Path, tmp_path: Path):
     assert all(s == "ok" for s in decoders.values()), decoders
 
 
-def test_corrupt_file_gives_clear_error(frozen_exe: Path, tmp_path: Path):
-    bad = tmp_path / "rotto.m4a"
-    bad.write_bytes(b"questo non e' audio" * 100)
+def _wav_header_only(tmp_path: Path) -> bytes:
+    return write_fixture(tmp_path / "intero.wav", 44100, seconds=1.0).read_bytes()[:44]
+
+
+# T9 (sottoinsieme di T2): rotti in modi diversi, sempre un errore chiaro
+@pytest.mark.parametrize(("name", "content"), [
+    ("rotto.m4a", lambda tmp: b"questo non e' audio" * 100),
+    ("vuoto.wav", lambda tmp: b""),
+    ("troncato.wav", _wav_header_only),
+])
+def test_corrupt_file_gives_clear_error(frozen_exe: Path, tmp_path: Path, name, content):
+    bad = tmp_path / name
+    bad.write_bytes(content(tmp_path))
     process = _start_job(frozen_exe, bad, tmp_path / "out")
     try:
         found = _messages(process)
@@ -249,6 +259,40 @@ def test_kill_stops_worker_within_one_second(frozen_exe: Path, mix_44k: Path, tm
         # nessun file resta bloccato da un processo sopravvissuto
         shutil.rmtree(out_dir)
         assert not out_dir.exists()
+    finally:
+        if process.poll() is None:
+            _kill(process)
+            process.wait()
+
+
+# T9 (sottoinsieme di T4/T7a): nomi che rompono i percorsi e cartelle impossibili,
+# dentro il pacchetto vero (FFmpeg e soundfile impacchettati, cataloghi delle lingue)
+@pytest.mark.parametrize("name", ["brano àè 日本語 🎵.wav", "CON.wav", "fine con punto..wav"])
+def test_hostile_source_names_get_a_valid_folder(frozen_exe: Path, mix_44k: Path,
+                                                 tmp_path: Path, name: str):
+    source = tmp_path / "sorgenti" / name
+    source.parent.mkdir()
+    shutil.copy(mix_44k, source)
+    process = _start_job(frozen_exe, source, tmp_path / "out")
+    try:
+        out_dir, _ = _started(process)
+        assert out_dir.parent == tmp_path / "out" and out_dir.is_dir()
+        assert out_dir.name.upper() != "CON" and not out_dir.name.endswith((".", " "))
+    finally:
+        _kill(process)
+        process.wait(timeout=30)
+
+
+def test_impossible_out_dir_says_so(frozen_exe: Path, mix_44k: Path, tmp_path: Path):
+    not_a_folder = tmp_path / "out"
+    not_a_folder.write_text("un file al posto della cartella", encoding="utf-8")
+    process = _start_job(frozen_exe, mix_44k, not_a_folder)
+    try:
+        message = _wait_for(_messages(process), (protocol.Error, protocol.Started), ERROR_TIMEOUT_S)
+        assert isinstance(message, protocol.Error), f"atteso un errore, arrivato {message!r}"
+        # la chiave al posto del testo vorrebbe dire cataloghi rimasti fuori dal pacchetto
+        assert message.message.strip() and not message.message.startswith("err.")
+        assert process.wait(timeout=60) != 0
     finally:
         if process.poll() is None:
             _kill(process)

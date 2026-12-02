@@ -1,0 +1,70 @@
+# Prontezza al rilascio (BUILD_SPEC §M7)
+
+Stato al 2026-12-02, branch `fase4/audit-e-test`. Ogni criterio dice come
+è stato controllato:
+
+- **ESEGUITO**: lanciato davvero, qui, con l'esito scritto accanto;
+- **STATICO**: c'è il codice o il test, ma qui non è stato eseguito
+  (di solito perché gira solo in CI o su un'altra macchina);
+- **A MANO**: va provato da una persona, su una macchina precisa.
+
+Nessuna release è stata pubblicata e main non è stato toccato.
+
+## Verdetto
+
+**Non pronto per il rilascio.** Su Windows il codice e il pacchetto
+reggono la batteria eseguita qui. Restano da fare: tutto quello che
+riguarda macOS e Linux, che qui non è stato eseguito; il giro della CI
+sul branch, il cui stato non è stato letto (da qui `gh` non c'è); le
+prove a mano della checklist. Mancano anche due decisioni dell'utente
+(clipping oltre 0 dBFS con PCM 24 bit, MP3 con intestazione Xing
+corrotta).
+
+## Criteri di M7
+
+| Criterio | Profilo | Stato | Dettaglio |
+|---|---|---|---|
+| Test veloci verdi | win-x64 | ESEGUITO | win (Py3.12, torch 2.10) e legacy (Py3.11, torch 2.2.2) sul dev-box Windows, ultimo giro 2026-12-02 con l'exe costruito nel worktree: win 1253 passed/4 skipped, legacy 1245/12, più l'unico rosso (scansione TLS che leggeva anche packaging/dist) corretto e rilanciato a parte su entrambe (10 passed). 12 giri in ordine casuale (T8a). |
+| Test veloci verdi | mac-arm64, legacy-intel, linux-x64 | STATICO | job `test` di ci.yml (macos-15, macos-15-intel, ubuntu-24.04). Esito della CI sul branch non letto. |
+| Test lenti (Demucs vero) verdi | tutti | STATICO | `-m slow` nei job di release.yml; qui non eseguiti in questa fase. |
+| Lock valido | tutti | STATICO | job `locks` di ci.yml e `make lock-check`; non eseguiti qui. |
+| Lock legacy-intel identico nei pin al campo | legacy-intel | STATICO | pin vincolati (Py3.11, torch/torchaudio 2.2.2, numpy<2, demucs 4.0.1, PySide6 6.4.3); test_ci_compat_stack. Il confronto col Mac mini sul campo è A MANO. |
+| Pacchetto costruito | win-x64 | ESEGUITO | PyInstaller 6.22.3 dal worktree, FFmpeg LGPL incluso, 2026-12-02. L'installer Inno Setup compila (test_pkg_windows_compile; una caduta non riprodotta in T8a). |
+| Pacchetto costruito | mac-arm64, legacy-intel, linux-x64 | STATICO | release.yml (DMG, AppImage). |
+| `--selftest` verde sull'app | win-x64 | ESEGUITO | test_selftest_offline_passes contro l'exe costruito oggi. |
+| `--selftest` sul pacchetto come lo riceve l'utente | win-x64 | STATICO | release.yml: installazione silenziosa, selftest, disinstallazione. Non eseguito qui. |
+| `--selftest` e batteria `frozen` | mac, linux | STATICO | release.yml sul DMG montato e sull'AppImage. |
+| Batteria `frozen` (T9) | win-x64 | ESEGUITO | 10 passed contro l'exe ricostruito dopo la correzione di allocate_out_dir: selftest, file rotti, m4a nel pacchetto, kill entro 1 s, nomi ostili, cartella di uscita impossibile. |
+| Nessun binario Mac oltre il macOS promesso | mac | STATICO | `make check-min-os` (11.0 arm64, 10.15 Intel) in release.yml. |
+| Installare, separare un brano vero, trascinarlo, disinstallare | win-x64 | A MANO | dev-box Windows, utente. |
+| DMG Intel sul Mac mini 2012 (come lo zip) | legacy-intel | A MANO | utente, sul Mac mini. |
+| DMG arm64 su Apple Silicon, verdetto MPS positivo | mac-arm64 | A MANO | utente, su un Mac Apple Silicon. |
+| Drag verso le DAW di §7.2.1 | tutti | A MANO | utente, checklist in docs/daw/. |
+
+## Sul Mac e su Linux: un comando
+
+```
+make dev && make build && make test-machine
+```
+
+`make test-machine` lancia tutte le famiglie (veloci, compat, slow, chaos,
+fuzz, soak, perf, frozen), non si ferma alla prima rossa e scrive il
+rapporto in `packaging/build/machine-report-<profilo>.txt`. Se una
+famiglia è rossa esce rosso. Il rapporto va riportato su Windows.
+Da guardare in particolare: il picco di RAM sul brano da 29 minuti col
+modello vero sul Mac Intel da 8 GB. Il test di soak per ora misura solo
+su Windows.
+
+## Cosa ha trovato la Fase 4 (Windows)
+
+Bug corretti, ognuno con un test che falliva prima: batch dal secondo
+file, cartella a metà dopo un crash, DRM riconosciuto dal nome del file,
+calibrazione corrotta, finestra chiusa a metà job, cartella di uscita
+in sola lettura o sparita, due job sulla stessa cartella, nomi di
+cartella ostili, pesi caricati senza il loader verificato (sicurezza),
+limite di RAM del Job Object ignorato, decode del protocollo con un tipo
+non stringa, copie intere nella scrittura degli stem (−1,3 GB su 29
+minuti), worker appeso con una cartella di uscita che è un file
+(regressione di T4d, vista solo contro il pacchetto).
+
+Rischi residui e decisioni aperte: docs/TEST_REPORT.md e docs/STATO_FASE4.md.

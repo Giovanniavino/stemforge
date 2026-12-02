@@ -80,10 +80,13 @@ def allocate_out_dir(base: Path, source_name: str) -> Path:
     stem_name = _folder_name(source_name)
     candidate = base / stem_name
     counter = 2
+    # prima la base: se è un file, Windows risponde FileExistsError anche al figlio
+    # e il ciclo dei suffissi non finirebbe più
+    base.mkdir(parents=True, exist_ok=True)
     while True:
         try:
             # crea e controlla in un colpo: due job insieme non prendono la stessa cartella
-            candidate.mkdir(parents=True)
+            candidate.mkdir()
             return candidate
         except FileExistsError:
             candidate = base / f"{stem_name} ({counter})"

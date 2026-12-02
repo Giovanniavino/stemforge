@@ -79,3 +79,25 @@ def test_out_dir_taken_between_check_and_create_gets_suffix(tmp_path: Path, monk
     (tmp_path / "Brano").mkdir()
     monkeypatch.setattr(Path, "exists", lambda self: False)
     assert allocate_out_dir(tmp_path, "Brano.mp3").name == "Brano (2)"
+
+
+def test_out_base_that_is_a_file_fails_instead_of_looping(tmp_path):
+    # T9: su Windows mkdir(parents=True) dice FileExistsError anche quando il
+    # genitore è un file, e il ciclo dei suffissi girava per sempre
+    import threading
+
+    not_a_folder = tmp_path / "out"
+    not_a_folder.write_text("file", encoding="utf-8")
+    outcome: list[BaseException | Path] = []
+
+    def attempt() -> None:
+        try:
+            outcome.append(allocate_out_dir(not_a_folder, "Brano.mp3"))
+        except OSError as exc:
+            outcome.append(exc)
+
+    worker = threading.Thread(target=attempt, daemon=True)
+    worker.start()
+    worker.join(timeout=5)
+    assert outcome, "allocate_out_dir non torna"
+    assert isinstance(outcome[0], OSError)
