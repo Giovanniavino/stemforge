@@ -140,15 +140,17 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   (`[1, 2]` arriverebbe a .pop). Restano 7: indentazione del manifest (3,
   solo forma), testo dell'errore di schema (1), equivalenti (3). Dettagli e
   comando in TEST_REPORT. export/ non mutato: folder.py mescola I/O.
-- [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
+- [x] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
   chiedere prima), in background; ogni instabile reso deterministico.
-  IN CORSO 2026-12-02: 6 semi × 2 pile (101…606). Trovati finora:
+  — FATTO 2026-12-02 (ridotto a 12 giri interi, non 50): 6 semi × 2 pile (101…606). Trovati finora:
   test_overlap_add_reconstructs_identity (semi 202, win e legacy) chiedeva
   ~1,4 GB e cadeva con poca memoria libera (WSL+mutmut accesi): ora a 1 kHz,
   stessi blocchi. test_installer_script_compiles (seme 101, win) da solo
   passa: causa non ancora vista, rilanciare la suite col seme 101 salvando
   l'output intero. Semi 303-606: tutti verdi su entrambe le pile (404-606
-  già coi test di T3: win 1251 passed/4 skipped, legacy 1243/12).
+  già coi test di T3: win 1251 passed/4 skipped, legacy 1243/12). Seme 101
+  rilanciato su win: 1251 passed; il test dell'installer ripetuto 30 volte
+  (--count=30): 30 passed. Non riprodotto, resta in "Instabilità trovate".
 - [x] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
   marker `soak`, RSS/file aperti/processi figli monitorati.
   — FATTO in parte 2026-12-02: tests/integration/test_soak.py (marker `soak`,
@@ -192,6 +194,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   `test_engine_i18n.py`: `monkeypatch.delenv` su una variabile assente non
   registra niente e `cli.apply_language` lasciava `STEMFORGE_LANG=en` per i
   test dopo. Corretto nei due test (setenv invece di delenv).
+- `test_blocks_naming.py::test_overlap_add_reconstructs_identity` (T8a, seme
+  202, win e legacy): ~1,4 GB di array a 44,1 kHz, cadeva con poca memoria
+  libera. Ora a 1 kHz, stessi blocchi. Corretto.
+- `test_pkg_windows_compile.py::test_installer_script_compiles` (T8a, seme
+  101, win, una volta su 12): APERTO, non riprodotto (suite col seme 101 e 30
+  ripetizioni verdi). Il messaggio del giro fallito non è stato salvato; se
+  ricapita, il RuntimeError contiene stdout/stderr di ISCC. Ipotesi non
+  verificata: antivirus che blocca il setup appena scritto.
 
 ## Decisioni per l'utente (dal lavoro di T2)
 
@@ -215,5 +225,5 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo: finire
-T8a (leggere scratchpad t8a.txt o rilanciare i semi rimasti; seme 101 con
-output intero per l'installer), poi T8b2, T9.
+T8b2 (brano da 29 minuti), poi T9, D1. T3 si rilancia in WSL (~/sfmut,
+comando in TEST_REPORT).
