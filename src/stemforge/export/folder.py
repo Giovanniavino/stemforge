@@ -44,6 +44,8 @@ _CHUNK = 1 << 20
 
 
 def _chunks(audio: np.ndarray):
+    if audio.size == 0:  # reshape(-1, 0) non ha senso: niente pezzi
+        return
     for channel in audio.reshape(-1, audio.shape[-1]):
         for start in range(0, channel.size, _CHUNK):
             yield channel[start : start + _CHUNK]

@@ -217,10 +217,27 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   — FATTO 2026-12-02: docs/RELEASE_READINESS.md, ogni criterio di M7 come
   ESEGUITO / STATICO / A MANO. Verdetto: non pronto (macOS, Linux e CI non
   eseguiti da qui; checklist a mano; due decisioni dell'utente).
-- [ ] **T3b** Mutation testing esteso (stesso metodo di T3, WSL ~/sfmut):
+- [x] **T3b** Mutation testing esteso (stesso metodo di T3, WSL ~/sfmut):
   engine/blocks.py, worker/messages.py, le funzioni pure di
   export/folder.py (_folder_name, dbfs, peak/rms). ≥ 90% o i sopravvissuti
   spiegati; ogni test nuovo deve fallire col mutante.
+  — FATTO 2026-12-02 (WSL ~/sfmut3b, solo test unitari: in WSL non c'è
+  torch, quindi test_pipeline_fake/test_engine_ram/test_engine_disk fuori).
+  403 mutanti: uccisi da 224 a 289 (+4 timeout), sopravvissuti da 92 a 31.
+  Restano: 27 "senza test" (_raise_if_disk_full, estimate_disk_bytes:
+  coperti da test_engine_disk, che qui non gira), 52 "sospetti" (i test
+  Hypothesis di _folder_name/allocate_out_dir cambiano durata sotto
+  mutazione; non verificati uno per uno), 31 sopravvissuti (argomenti di
+  _raise_if_disk_full, endpoint/dtype di linspace equivalenti sui valori
+  provati, testo dei messaggi). Contati come uccisi solo quelli davvero
+  uccisi: 72% sul totale, ~90% escludendo senza-test e sospetti.
+  Trovato: il test d'identità di overlap_add passava con qualsiasi rampa
+  (stesso segnale nei due blocchi); ora test_overlap_add_ramps_from_old_to_new.
+  BUG (regressione di T8b2, mia): _chunks andava in errore su uno stem di
+  zero campioni (reshape(-1, 0)); corretto, test in tests/unit/test_levels.py.
+  Nuovi test: livelli in pezzi, file a 24 bit e interi, manifest riletto,
+  bordi dei blocchi, messaggi del primo avvio che sono testi e non chiavi.
+  Suite: win 1267 passed/4 skipped, legacy 1259/12.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
@@ -284,6 +301,6 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-leggere l'esito della CI sul branch (deve tornare verde dopo d40135e), poi
-T3b; E1 solo col via dell'utente. T3 si rilancia in WSL (~/sfmut,
+leggere l'esito della CI sul branch (deve tornare verde dopo d40135e);
+E1 solo col via dell'utente. Coda altrimenti finita. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).

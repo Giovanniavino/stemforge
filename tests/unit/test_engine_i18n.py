@@ -169,3 +169,20 @@ def test_cli_reports_missing_file_in_english(monkeypatch, tmp_path, capsys):
     err = capsys.readouterr().err
     assert code == 1
     assert "file not found" in err and "error summary" in err
+
+
+def test_prepare_messages_are_texts_not_keys():
+    """T3b: una chiave sbagliata tornerebbe la chiave stessa all'utente."""
+    import urllib.error
+
+    disk = OSError(errno.ENOSPC, "pieno")
+    texts = {prepare_message(e) for e in (urllib.error.URLError("x"), disk, RuntimeError("boh"),
+                                          BackendUnavailable("pesi"))}
+    assert len(texts) == 3  # offline, disco, generico (BackendUnavailable senza causa: generico)
+    assert not any(text.startswith("prepare.") for text in texts)
+    wrapped = BackendUnavailable("pesi")
+    wrapped.__cause__ = urllib.error.URLError("x")
+    assert prepare_message(wrapped) == prepare_message(urllib.error.URLError("x"))
+    unrelated = BackendUnavailable("pesi")
+    unrelated.__cause__ = ValueError("x")
+    assert prepare_message(unrelated) == prepare_message(RuntimeError("boh"))
