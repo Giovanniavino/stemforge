@@ -50,9 +50,13 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   — FATTO 2026-12-02, commit `cd32d6f`. tests/integration/test_chaos.py,
   `-m chaos`: 2 passed su win e legacy; 2 failed col bridge di prima di A2
   (il test non è decorativo). Solo test, nessuna correzione.
-- [ ] **T4a2** Worker ucciso durante la scrittura e la pulizia: col finto
+- [x] **T4a2** Worker ucciso durante la scrittura e la pulizia: col finto
   durano millisecondi e il kill arriva dopo Done. Serve un rallentamento
   nella scrittura del worker finto (ui_job_child.py), poi stesso test.
+  — FATTO 2026-12-02, commit `270ffd3`. ui_job_child.py `--slow-write`;
+  punti "writing" e "cleanup" (stem su disco, manifest no) in test_chaos.py.
+  `-m chaos`: 4 passed su win e legacy; 4 failed col bridge di prima di A2.
+  Solo test: suite complete non rilanciate (codice uguale a d120482, verde).
 - [ ] **T4b** Pesi con SHA-256 errato e rete che cade a metà download
   (monkeypatch, niente rete vera): nessun file pesi mezzo scritto.
 - [ ] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
@@ -105,8 +109,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-T4a2: rallentare la scrittura in ui_job_child.py (per esempio avvolgere
-la funzione di scrittura con uno sleep) e aggiungere i punti "writing" e
-"cleanup" a test_chaos.py. Nota: T1b, T3,
+T4b: pesi con SHA-256 errato e rete che cade a metà download, con
+monkeypatch (niente rete vera). Partire da engine/ dove si scaricano i pesi. Nota: T1b, T3,
 T8a e C1 chiedono dipendenze dev nuove (Hypothesis, mutmut,
 pytest-randomly/repeat, pytest-cov): chiedere all'utente prima.
