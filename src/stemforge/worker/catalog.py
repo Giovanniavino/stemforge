@@ -42,6 +42,10 @@ IT: dict[str, str] = {
         "Spazio su disco insufficiente in {folder}: servono circa {needed} MB "
         "e ce ne sono {free} MB. Libera spazio o scegli un'altra cartella."
     ),
+    "err.out_dir": (
+        "Impossibile scrivere nella cartella di uscita {folder}: è in sola lettura "
+        "o non esiste più. Scegli un'altra cartella e rilancia la separazione."
+    ),
     "err.disk_full": (
         "Il disco si è riempito durante la scrittura degli stem. Libera spazio "
         "e rilancia la separazione."
@@ -158,6 +162,10 @@ EN: dict[str, str] = {
     "err.disk_precheck": (
         "Not enough disk space in {folder}: about {needed} MB are needed and "
         "{free} MB are free. Free up space or choose another folder."
+    ),
+    "err.out_dir": (
+        "Cannot write to the output folder {folder}: it is read-only or no "
+        "longer exists. Choose another folder and run the separation again."
     ),
     "err.disk_full": (
         "The disk filled up while writing the stems. Free up space and run "

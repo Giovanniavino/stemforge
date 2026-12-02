@@ -27,6 +27,8 @@ from typing import Callable
 import numpy as np
 
 from stemforge.engine import audio_io, calibrate
+from stemforge.engine.contract import CancelledError
+from stemforge.engine.errors import UserFacingError
 from stemforge.engine.planner import Plan, demucs_factors, estimate_pass_seconds, plan
 from stemforge.export import folder
 from stemforge.model.job import JobResult, SeparationJob
@@ -139,6 +141,11 @@ def _separate_and_write(job: SeparationJob, plan_: Plan, source: audio_io.Source
                               state.wet_vocals.get("wet"), plan_, state.warnings, emit)
 
 
+def _out_dir_error(job: SeparationJob, exc: BaseException) -> UserFacingError:
+    # sola lettura o sparita: "riprova" non serve, va scelta un'altra cartella
+    return UserFacingError("err.out_dir", repr(exc), folder=str(job.out_dir))
+
+
 def run_job(
     job: SeparationJob,
     emit: Emit,
@@ -156,15 +163,21 @@ def run_job(
     weights = [estimate_pass_seconds(p, source.duration_s, rates, job.quality)
                for p in plan_.passes]
     progress = _Progress(emit, weights)
-    out_dir = folder.allocate_out_dir(job.out_dir, job.source.name)
+    try:
+        out_dir = folder.allocate_out_dir(job.out_dir, job.source.name)
+    except OSError as exc:
+        raise _out_dir_error(job, exc) from exc
     emit(protocol.Started(out_dir=str(out_dir)))
     state = _new_state(job, backends, available_memory)
     try:
         result = _separate_and_write(job, plan_, source, out_dir, backends, progress,
                                      state, emit, should_cancel)
-    except BaseException:
+    except BaseException as exc:
+        gone = not out_dir.exists()
         # una cartella a metà sembrerebbe un risultato valido (anche Ctrl+C in CLI)
         shutil.rmtree(out_dir, ignore_errors=True)
+        if gone and isinstance(exc, Exception) and not isinstance(exc, CancelledError):
+            raise _out_dir_error(job, exc) from exc
         raise
     for message in result.warnings:
         emit(protocol.Warning_(message=message))
