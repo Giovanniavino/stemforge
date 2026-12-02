@@ -150,7 +150,8 @@ a blank window:
    Dragging never moves the files: they stay in the StemForge folder, and
    whether the DAW copies them into the project depends on its settings.
 
-Stems land in `~/Music/StemForge/<song name>/` as 24-bit WAV (or FLAC),
+Stems land in `~/Music/StemForge/<song name>/` as 24-bit WAV (or FLAC;
+32-bit float WAV when a stem would go over 0 dBFS, so nothing is clipped),
 with the same sample rate and exactly the same length in samples as your
 original, plus a `manifest.json`. No normalization, no limiting, no fades:
 the stems add back up to the mix.
