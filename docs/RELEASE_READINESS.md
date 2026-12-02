@@ -13,12 +13,17 @@ Nessuna release è stata pubblicata e main non è stato toccato.
 ## Verdetto
 
 **Non pronto per il rilascio.** Su Windows il codice e il pacchetto
-reggono la batteria eseguita qui. Restano da fare: tutto quello che
-riguarda macOS e Linux, che qui non è stato eseguito; il giro della CI
-del branch ora è verde (#123) ma copre solo i test veloci, non build, pacchetti e selftest di macOS e Linux; le
-prove a mano della checklist. Mancano anche due decisioni dell'utente
-(clipping oltre 0 dBFS con PCM 24 bit, MP3 con intestazione Xing
-corrotta).
+reggono la batteria eseguita qui: test veloci, test lenti con Demucs vero,
+batteria `frozen` sull'exe, installer installato e disinstallato sul
+dev-box. Restano da fare: tutto quello che riguarda macOS e Linux, che qui
+non è stato eseguito (la CI del branch è verde, ultima letta #135, ma copre
+solo i test veloci, non build, pacchetti e selftest di macOS e Linux); le
+prove a mano della checklist. Mancano anche le scelte dell'utente: clipping
+oltre 0 dBFS (avviso già qui; WAV float proposto sul branch
+`fase4/da-float32`), MP3 con intestazione Xing corrotta (la correzione
+proposta si è rivelata peggiore: raccomandazione rivista in
+docs/STATO_FASE4.md), il prototipo che dimezza la RAM dei brani lunghi
+(`fase4/stem-su-disco`).
 
 ## Criteri di M7
 
