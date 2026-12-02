@@ -37,11 +37,52 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   Test nuovo `test_rates_ignore_a_json_that_is_not_a_dict` in
   tests/unit/test_engine_accel.py (fallito prima). Suite, con FFmpeg:
   win 1086 passed, 2 skipped; legacy 1078 passed, 10 skipped.
-- [ ] **B0** Inventario della Fase 4 (T1-T9 in
+- [x] **B0** Inventario della Fase 4 (T1-T9 in
   C:\slicer-_Tp-Mix\PROMPT_StemForge_multipiattaforma.md): per ogni T, cosa
   c'è già (marker slow/fuzz/chaos/soak/frozen/perf, file in tests/) e cosa
   manca. Scrivilo in docs/TEST_REPORT.md e aggiungi in coda un blocco per
   ogni buco, già piccolo, nell'ordine T4, T2, T7, T1, T5, T3, T8, T6, T9.
+  — FATTO 2026-12-02: docs/TEST_REPORT.md. Marker fuzz/chaos/soak senza test;
+  installato solo pytest (niente Hypothesis, cov, mutmut, randomly, repeat).
+- [ ] **T4a** Worker ucciso in 4 punti (caricamento modello, inferenza,
+  scrittura, pulizia) col worker finto, marker `chaos`: nessun parziale,
+  nessun processo orfano, messaggio chiaro.
+- [ ] **T4b** Pesi con SHA-256 errato e rete che cade a metà download
+  (monkeypatch, niente rete vera): nessun file pesi mezzo scritto.
+- [ ] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
+  cartella d'uscita in sola lettura o cancellata a metà.
+- [ ] **T4d** Acceleratore che fallisce a metà job e memoria esaurita
+  simulata; due istanze dell'app insieme.
+- [ ] **T2a** Corpus di lunghezze limite: 0 e 1 campione, segmento ±1,
+  29:59/30:00/30:01 (stima, senza decodificare 30 minuti se si può).
+- [ ] **T2b** Segnali estremi: DC, clipping oltre 0 dBFS, impulso singolo,
+  rumore a fondo scala: invariante e lunghezza rispettate.
+- [ ] **T2c** File rotti in modo sistematico: troncati, estensione sbagliata,
+  ID3 enormi o corrotti, MP3 VBR e CBR: sempre un errore di §10.1, mai crash.
+- [ ] **T7a** Nomi d'uscita: traversal, caratteri vietati, unicode, emoji,
+  percorsi lunghi Windows.
+- [ ] **T7b** Pesi: hash verificato prima del caricamento (giro veloce);
+  download solo HTTPS con certificati; nota sul rischio dei file malevoli
+  verso il FFmpeg LGPL.
+- [ ] **T1a** Pianificatore enumerato per intero (itertools.product su stem ×
+  preset × opzioni): modello, passate esatte, nessuna passata superflua.
+- [ ] **T1b** Hypothesis su model, manifest, naming, protocollo (andata e
+  ritorno). Chiedere prima: dipendenza dev nuova + THIRD_PARTY_NOTICES.
+- [ ] **T5a** Test a stati sulla UI (sequenze casuali di drop, separa,
+  annulla, indietro, nuovo drop, chiusura) col worker finto.
+- [ ] **T5b** Verificare pseudo-lingua +40% e scala 100/150/200% in
+  test_ui_density/test_ui_access; aggiungere solo ciò che manca.
+- [ ] **T3** Mutation testing sui moduli puri (≥ 90%). Chiedere prima:
+  mutmut è una dipendenza nuova e non gira su Windows nativo (WSL o CI).
+- [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
+  chiedere prima), in background; ogni instabile reso deterministico.
+- [ ] **T8b** Soak col worker finto: batch di 20 brani e brano da 29 minuti,
+  marker `soak`, RSS/file aperti/processi figli monitorati.
+- [ ] **T6** RAM limitata (Job Object 4 e 8 GB), 2 core, disco lento su
+  Windows; stima onesta e niente swap. Linux/macOS: da verificare sulla
+  macchina vera.
+- [ ] **T9** Sottoinsieme di T2 e T4 contro l'exe PyInstaller (marker
+  `frozen`); batteria Mac lanciabile con un comando (da eseguire sul Mac).
 - [ ] **C1** Copertura dei rami (≥ 90% su model/ engine/ worker/ export/,
   inferenza esclusa): misura, poi aggiungi in coda i blocchi che servono.
 - [ ] **D1** Fase 5: verifica avversaria in sola lettura, poi
@@ -58,6 +99,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-B0: inventario T1-T9 (C:\slicer-_Tp-Mix\PROMPT_StemForge_multipiattaforma.md,
-solo la sezione della Fase 4) contro i marker in pyproject.toml e i file in
-tests/; scrivere docs/TEST_REPORT.md e un blocco in coda per ogni buco.
+T4a (nessuna dipendenza nuova): un worker finto che si fa uccidere in 4 punti
+(caricamento, inferenza, scrittura, pulizia), marker `chaos`. Nota: T1b, T3,
+T8a e C1 chiedono dipendenze dev nuove (Hypothesis, mutmut,
+pytest-randomly/repeat, pytest-cov): chiedere all'utente prima.
