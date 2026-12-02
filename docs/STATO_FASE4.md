@@ -439,9 +439,16 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
+Con C: quasi pieno, lanciare le suite con `--basetemp` in una cartella da
+cancellare dopo (il disco virtuale di WSL cresce e non si restringe).
 
-Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
-col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-T3c; E1 solo col via dell'utente. CI del branch verde dal #123
-(ultima letta: #125 su 389d209). T3 si rilancia in WSL (~/sfmut,
-comando in TEST_REPORT).
+Piano notturno fatto tranne il riepilogo (punto 7). Tocca all'utente:
+- D-a: unire `fase4/da-float32` (opzione A, CI #130 verde) o restare
+  all'avviso (B, già qui);
+- D-b: C (lasciare così) o B ridotta a un avviso; A è scartata (vedi D-b);
+- N5: unire `fase4/stem-su-disco` (CI #133 verde; la guardia sullo spazio
+  è dopo, 45c0ae9) o tenerlo come prototipo;
+- E1: merge di questo branch in integrate/v3, solo col suo via.
+CI del branch: ultima letta #135 su fa27057, verde. Dipendenze dev
+approvate il 2026-12-02: una per volta col loro blocco (pyproject extra dev
++ THIRD_PARTY_NOTICES).
