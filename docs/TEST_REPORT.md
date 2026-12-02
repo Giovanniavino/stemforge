@@ -28,6 +28,27 @@ riga: dove scrivo "parziale" il blocco che lo chiude verifica prima cosa c'è.
 | T8 Instabilità e durata | Niente (marker `soak` vuoto). | Suite 50 volte in ordine casuale. Soak: batch di 20 brani e brano da 29 minuti con RSS, file aperti e processi figli monitorati. |
 | T9 App impacchettata | `test_ci_frozen.py` (marker `frozen`): selftest offline, file corrotto, m4a nel pacchetto, kill entro 1 s. | Sottoinsieme di T2 e T4 contro l'exe. Batteria Mac lanciabile con un comando. |
 
+## Rischi residui di sicurezza (T7b)
+
+- **FFmpeg e file malevoli.** L'audio non fidato si decodifica con libsndfile
+  nel worker (processo separato dalla UI) e, se serve, con un FFmpeg a parte.
+  La build riduce la superficie (`packaging/ffmpeg/build.sh`):
+  `--disable-everything --disable-network --disable-autodetect`, protocolli
+  solo `file,pipe`, nove demuxer, decoder solo audio, statico, LGPL. A runtime
+  (`engine/ffmpeg.py`): percorso passato come `file:<assoluto>` (niente
+  `concat:`/`pipe:` dal nome), nessuna shell, `-nostdin`, timeout 30/300/120 s
+  con kill garantito, durata controllata dall'header prima di decodificare.
+  Restano: una falla in un demuxer/decoder abilitato esegue codice con i
+  permessi dell'utente (nessuna sandbox del sistema); l'uscita di FFmpeg si
+  legge tutta in memoria fino al timeout. Mitigazione: aggiornare
+  `packaging/ffmpeg/VERSION` a ogni CVE sui componenti abilitati.
+- **Hash dei pesi a 32 bit.** Il nome del checkpoint porta 8 caratteri
+  esadecimali di SHA-256: basta finché HTTPS è verificato e la cartella dei
+  pesi non è scrivibile da altri. Alternativa: fissare nel codice gli SHA-256
+  completi dei 5 checkpoint.
+- **Redirect https → http** seguiti da urllib: l'integrità resta affidata al
+  prefisso dell'hash.
+
 ## Copertura dei rami
 
 Non ancora misurata: blocco C1.

@@ -65,29 +65,62 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   tests/compat/test_deps_compat_demucs_repo.py: 8 passed su win e legacy.
   Solo test: suite complete non rilanciate. Non provato che il test fallisca
   con un download senza file temporaneo (nessuna correzione da invertire).
-- [ ] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
+- [x] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
   cartella d'uscita in sola lettura o cancellata a metà.
-- [ ] **T4d** Acceleratore che fallisce a metà job e memoria esaurita
+  — FATTO 2026-12-02 (agente): tests/integration/test_chaos_faults.py, annulla
+  ×50 (subito, al caricamento, in inferenza), cartella in sola lettura (icacls)
+  o cancellata a metà. BUG corretto: messaggio generico "riprova" → nuovo
+  `err.out_dir` (worker/pipeline.py, catalog.py); 2 test falliti prima.
+  Non coperto: Annulla fra la creazione della cartella e `Started`.
+- [x] **T4d** Acceleratore che fallisce a metà job e memoria esaurita
   simulata; due istanze dell'app insieme.
-- [ ] **T2a** Corpus di lunghezze limite: 0 e 1 campione, segmento ±1,
+  — FATTO 2026-12-02: acceleratore rotto a metà e memoria esaurita fino alla UI
+  (ui_job_child `--accel-fails`, `--oom`); la parte di pipeline era già in
+  test_platform/test_pipeline_fake. Due istanze: nessun lock di istanza
+  singola nell'app; BUG corretto: allocate_out_dir faceva exists()+mkdir, due
+  job insieme potevano scontrarsi → mkdir atomico con FileExistsError.
+  Test deterministico in test_blocks_naming.py (fallito prima).
+- [x] **T2a** Corpus di lunghezze limite: 0 e 1 campione, segmento ±1,
   29:59/30:00/30:01 (stima, senza decodificare 30 minuti se si può).
-- [ ] **T2b** Segnali estremi: DC, clipping oltre 0 dBFS, impulso singolo,
+  — FATTO 2026-12-02, commit `7c6f2ee` (agente): tests/integration/
+  test_corpus_lengths.py. 30:01 rifiutato dall'header senza decodificare.
+- [x] **T2b** Segnali estremi: DC, clipping oltre 0 dBFS, impulso singolo,
   rumore a fondo scala: invariante e lunghezza rispettate.
-- [ ] **T2c** File rotti in modo sistematico: troncati, estensione sbagliata,
+  — FATTO 2026-12-02, `7c6f2ee`: test_corpus_signals.py (8 segnali × 2 sr).
+- [x] **T2c** File rotti in modo sistematico: troncati, estensione sbagliata,
   ID3 enormi o corrotti, MP3 VBR e CBR: sempre un errore di §10.1, mai crash.
-- [ ] **T7a** Nomi d'uscita: traversal, caratteri vietati, unicode, emoji,
+  — FATTO 2026-12-02, `7c6f2ee`: test_corpus_broken.py. 72 casi T2 in tutto,
+  84 passed win e legacy (con test_guards). Nessun bug nel codice.
+- [x] **T7a** Nomi d'uscita: traversal, caratteri vietati, unicode, emoji,
   percorsi lunghi Windows.
-- [ ] **T7b** Pesi: hash verificato prima del caricamento (giro veloce);
+  — FATTO 2026-12-02, commit `451beb7` (agente): BUG corretto in
+  export/folder.py `_folder_name` ("..mp3" = la base stessa, nomi riservati,
+  caratteri vietati, punto/spazio finali, 255 caratteri). 23 casi falliti prima.
+  Non provato con LongPathsEnabled=0 (qui vale 1).
+- [x] **T7b** Pesi: hash verificato prima del caricamento (giro veloce);
   download solo HTTPS con certificati; nota sul rischio dei file malevoli
   verso il FFmpeg LGPL.
-- [ ] **T1a** Pianificatore enumerato per intero (itertools.product su stem ×
+  — FATTO 2026-12-02, commit `6f08275`: BUG DI SICUREZZA corretto: demucs4.py
+  caricava i pesi con demucs.pretrained (pickle completo, hash solo al
+  download); ora compat.get_demucs_model. Test era xfail strict, ora passa
+  (15 passed win e legacy con test_ci_compat_engine). Rischio FFmpeg e hash
+  a 32 bit nel nome dei pesi: vedi TEST_REPORT.md.
+- [x] **T1a** Pianificatore enumerato per intero (itertools.product su stem ×
   preset × opzioni): modello, passate esatte, nessuna passata superflua.
+  — FATTO 2026-12-02, commit `8931d80`: tests/unit/test_planner_exhaustive.py,
+  196 605 piani in ~7 s; due mutanti a mano lo fanno fallire. 26 passed legacy.
 - [ ] **T1b** Hypothesis su model, manifest, naming, protocollo (andata e
   ritorno). Chiedere prima: dipendenza dev nuova + THIRD_PARTY_NOTICES.
-- [ ] **T5a** Test a stati sulla UI (sequenze casuali di drop, separa,
+- [x] **T5a** Test a stati sulla UI (sequenze casuali di drop, separa,
   annulla, indietro, nuovo drop, chiusura) col worker finto.
-- [ ] **T5b** Verificare pseudo-lingua +40% e scala 100/150/200% in
+  — FATTO 2026-12-02: tests/integration/test_ui_states.py. Passeggiate casuali
+  a seme fisso (random della stdlib, niente Hypothesis), marker `fuzz`, 5 semi.
+  BUG corretto: chiudere la finestra a metà job lasciava il worker vivo e la
+  cartella a metà → MainWindow.closeEvent annulla (test fallito prima).
+- [x] **T5b** Verificare pseudo-lingua +40% e scala 100/150/200% in
   test_ui_density/test_ui_access; aggiungere solo ciò che manca.
+  — FATTO 2026-12-02: già coperto da test_ui_density.py (pseudo-lingua +40%,
+  scala testo e QT_SCALE_FACTOR 1.0/1.5/2.0). Nessun codice.
 - [ ] **T3** Mutation testing sui moduli puri (≥ 90%). Chiedere prima:
   mutmut è una dipendenza nuova e non gira su Windows nativo (WSL o CI).
 - [ ] **T8a** Suite 50 volte in ordine casuale (pytest-randomly/repeat,
@@ -106,6 +139,24 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
+## Instabilità trovate (anticipo di T8)
+
+- `test_pipeline_fake.py::test_silent_stem_warns` falliva se girava dopo
+  `test_engine_i18n.py`: `monkeypatch.delenv` su una variabile assente non
+  registra niente e `cli.apply_language` lasciava `STEMFORGE_LANG=en` per i
+  test dopo. Corretto nei due test (setenv invece di delenv).
+
+## Decisioni per l'utente (dal lavoro di T2)
+
+- **Spec in conflitto:** stem sempre in PCM 24 bit (§5.7 regola 4) ma il
+  clipping oltre 0 dBFS si conserva (regola 8): uno stem oltre 0 dBFS satura
+  in scrittura e la somma non torna più al mix (§10.2). Riprodotto con
+  +12 dBFS. Strade: float32 quando c'è clipping, o normalizzare, o accettarlo.
+- **MP3 con header Xing corrotto:** libsndfile si fida del conteggio frame;
+  se mente in eccesso un file di 2 s esce come "troppo lungo", se mente in
+  difetto l'audio si accorcia senza avviso (88200 → 43272 campioni). Nessun
+  crash. Da decidere se vale un controllo.
+
 ## Da verificare sulla macchina vera
 
 - macOS e Linux: nessun blocco di questa fase è stato eseguito lì.
@@ -115,7 +166,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-T4c: annulla 50 volte di fila e durante il caricamento del modello; cartella
-d'uscita in sola lettura o cancellata a metà (bridge + worker finto). Nota: T1b, T3,
-T8a e C1 chiedono dipendenze dev nuove (Hypothesis, mutmut,
-pytest-randomly/repeat, pytest-cov): chiedere all'utente prima.
+Il primo non spuntato è T1b, ma chiede Hypothesis (dipendenza nuova): finché
+l'utente non decide sulle dipendenze dev (Hypothesis, mutmut,
+pytest-randomly/repeat, pytest-cov per T1b, T3, T8a, C1), si va avanti con
+T8b (soak col worker finto, marker `soak`), poi T6, poi T9.
