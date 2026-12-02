@@ -238,6 +238,15 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   Nuovi test: livelli in pezzi, file a 24 bit e interi, manifest riletto,
   bordi dei blocchi, messaggi del primo avvio che sono testi e non chiavi.
   Suite: win 1267 passed/4 skipped, legacy 1259/12.
+  Sospetti verificati uno per uno (mutmut apply + test unitari, 2026-12-02):
+  41 su 52 morivano davvero; gli 11 vivi erano 8 buchi veri, tutti coperti
+  ora da test_security_names.py::test_folder_name_edges e
+  ::test_out_dir_base_is_created_with_its_parents (es. "CON .txt.wav": con
+  lstrip al posto di rstrip diventava la cartella "CON .txt", una device per
+  Windows), più 3 equivalenti ("UTF-8" contro "utf-8" due volte, rstrip(None)).
+  Ora 49/52 uccisi. Conto T3b: (289 + 49 + 4 timeout) / 403 = 85%; esclusi i
+  27 senza test (coperti da test_engine_disk, fuori da WSL) 91%.
+  Suite: win 1275 passed/4 skipped, legacy 1267/12.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 

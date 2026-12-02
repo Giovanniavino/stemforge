@@ -108,3 +108,24 @@ def test_hostile_source_name_stays_data_in_manifest(tmp_path: Path):
     assert path.parent == out_dir
     assert sorted(p.name for p in out_dir.iterdir()) == ["drums.wav", "manifest.json"]
     assert Manifest.from_json(path.read_text(encoding="utf-8")).source.name == source
+
+
+@pytest.mark.parametrize(("source", "folder_name"), [
+    ("CON .txt.wav", "_CON .txt"),  # Windows ignora lo spazio prima del punto: è ancora CON
+    ("CON.foo.wav", "_CON.foo"),  # conta solo la parte prima del primo punto
+    ("CONX.wav", "CONX"),
+    ("MAX.wav", "MAX"),
+    ("a?b*c.wav", "a_b_c"),  # vietati sostituiti uno per uno
+    (" CON.wav", " CON"),
+    ("a" * 130 + ".wav", "a" * 120),  # 120 byte esatti
+])
+def test_folder_name_edges(source, folder_name):
+    """T3b: casi che i mutanti 'sospetti' di _folder_name lasciavano passare."""
+    from stemforge.export.folder import _folder_name
+
+    assert _folder_name(source) == folder_name
+
+
+def test_out_dir_base_is_created_with_its_parents(tmp_path):
+    out = allocate_out_dir(tmp_path / "nuova" / "sotto", "Brano.mp3")
+    assert out == tmp_path / "nuova" / "sotto" / "Brano" and out.is_dir()
