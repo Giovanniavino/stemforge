@@ -12,7 +12,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   worker finto (tests/integration/ui_job_child.py), girano entrambi.
   — FATTO 2026-12-02, commit `8818e37`. Test nuovo
   `tests/integration/test_ui_batch.py` (fallito prima: `AssertionError: un
-  job alla volta`). Suite: win 997 passed, 90 skipped; legacy 989 passed, 98 skipped.
+  job alla volta`). Suite: win 997 passed, 90 skipped; legacy 989 passed, 98 skipped (i test FFmpeg saltati: nel worktree mancava packaging/ffmpeg/out, A1 non tocca FFmpeg).
 - [ ] **A2** Crash duro del worker (uscita ≠ 0 senza Done): la cartella
   parziale resta su disco, perché il bridge pulisce solo se `_cancelling`.
   Pulisci anche in quel caso, senza che ui importi engine. Test con il worker
@@ -43,6 +43,10 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 - macOS e Linux: nessun blocco di questa fase è stato eseguito lì.
 
 ## Prossimo passo
+
+Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
+principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
+
 
 A2: un worker finto che scrive `Started` con una cartella reale, ci mette un
 file e poi esce con codice 1; il test deve trovare la cartella ancora lì
