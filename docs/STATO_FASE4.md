@@ -57,8 +57,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   punti "writing" e "cleanup" (stem su disco, manifest no) in test_chaos.py.
   `-m chaos`: 4 passed su win e legacy; 4 failed col bridge di prima di A2.
   Solo test: suite complete non rilanciate (codice uguale a d120482, verde).
-- [ ] **T4b** Pesi con SHA-256 errato e rete che cade a metà download
+- [x] **T4b** Pesi con SHA-256 errato e rete che cade a metà download
   (monkeypatch, niente rete vera): nessun file pesi mezzo scritto.
+  — FATTO 2026-12-02, commit `aa01593`. Già coperti: pesi corrotti in
+  cache riscaricati, mai caricati offline. Nuovo
+  `test_failed_download_leaves_no_weights_on_disk` (cut, wrong_hash) in
+  tests/compat/test_deps_compat_demucs_repo.py: 8 passed su win e legacy.
+  Solo test: suite complete non rilanciate. Non provato che il test fallisca
+  con un download senza file temporaneo (nessuna correzione da invertire).
 - [ ] **T4c** Annulla 50 volte di fila e durante il caricamento del modello;
   cartella d'uscita in sola lettura o cancellata a metà.
 - [ ] **T4d** Acceleratore che fallisce a metà job e memoria esaurita
@@ -109,7 +115,7 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella
 principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
-T4b: pesi con SHA-256 errato e rete che cade a metà download, con
-monkeypatch (niente rete vera). Partire da engine/ dove si scaricano i pesi. Nota: T1b, T3,
+T4c: annulla 50 volte di fila e durante il caricamento del modello; cartella
+d'uscita in sola lettura o cancellata a metà (bridge + worker finto). Nota: T1b, T3,
 T8a e C1 chiedono dipendenze dev nuove (Hypothesis, mutmut,
 pytest-randomly/repeat, pytest-cov): chiedere all'utente prima.
