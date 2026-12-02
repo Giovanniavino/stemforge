@@ -154,7 +154,7 @@ def test_disk_filling_up_while_writing_becomes_disk_full(tmp_path, monkeypatch):
     def failing_write(*args, **kwargs):
         raise RuntimeError("Error : unspecified internal error")
 
-    monkeypatch.setattr(folder, "sf", SimpleNamespace(write=failing_write))
+    monkeypatch.setattr(folder, "sf", SimpleNamespace(SoundFile=failing_write))
     monkeypatch.setattr(folder, "shutil", SimpleNamespace(disk_usage=lambda p: SimpleNamespace(free=10)))
     audio = np.zeros((2, 44100), dtype=np.float32)
     with pytest.raises(OSError) as info:
@@ -167,6 +167,6 @@ def test_a_write_error_with_space_left_is_not_disk_full(tmp_path, monkeypatch):
     def failing_write(*args, **kwargs):
         raise RuntimeError("Error : unspecified internal error")
 
-    monkeypatch.setattr(folder, "sf", SimpleNamespace(write=failing_write))
+    monkeypatch.setattr(folder, "sf", SimpleNamespace(SoundFile=failing_write))
     with pytest.raises(RuntimeError):
         folder.write_stem(tmp_path, K.VOCALS, np.zeros((2, 100), np.float32), 44100, "wav")

@@ -38,12 +38,26 @@ def dbfs(value: float) -> float:
     return max(_FLOOR_DBFS, 20.0 * math.log10(value))
 
 
+# Uno stem da 29 minuti pesa ~0,6 GB: misure e scrittura vanno a pezzi,
+# mai una copia intera (T8b2).
+_CHUNK = 1 << 20
+
+
+def _chunks(audio: np.ndarray):
+    for channel in audio.reshape(-1, audio.shape[-1]):
+        for start in range(0, channel.size, _CHUNK):
+            yield channel[start : start + _CHUNK]
+
+
 def peak_dbfs(audio: np.ndarray) -> float:
-    return dbfs(float(np.max(np.abs(audio), initial=0.0)))
+    return dbfs(max((float(np.max(np.abs(c))) for c in _chunks(audio) if c.size), default=0.0))
 
 
 def rms_dbfs(audio: np.ndarray) -> float:
-    return dbfs(float(np.sqrt(np.mean(np.square(audio, dtype=np.float64)))))
+    if audio.size == 0:
+        return _FLOOR_DBFS
+    energy = sum(float(np.square(c, dtype=np.float64).sum()) for c in _chunks(audio))
+    return dbfs(math.sqrt(energy / audio.size))
 
 
 _WIN_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
@@ -115,8 +129,9 @@ def write_stem(
     path = out_dir / name
     subtype = "PCM_24"
     try:
-        # soundfile vuole [samples, channels]
-        sf.write(path, audio.T, samplerate, subtype=subtype, format=fmt.upper())
+        with sf.SoundFile(path, "w", samplerate, audio.shape[0], subtype, format=fmt.upper()) as out:
+            for start in range(0, audio.shape[-1], _CHUNK):
+                out.write(audio[:, start : start + _CHUNK].T)  # soundfile vuole [samples, channels]
     except (RuntimeError, OSError) as exc:
         _raise_if_disk_full(out_dir, audio, exc)
         raise

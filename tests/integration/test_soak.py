@@ -1,4 +1,4 @@
-"""T8 soak: un batch di 20 brani dalla finestra vera, col worker finto in un
+"""T8 soak: un brano da 29 minuti e un batch di 20 brani dalla finestra vera, col worker finto in un
 QProcess vero. Alla fine: tutti finiti, nessun figlio vivo, nessuna cartella
 a metà, e memoria e handle del processo dell'interfaccia che non crescono.
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 import ctypes
 import os
 import shutil
+import re
 import sys
 import time
 from ctypes import wintypes
@@ -110,3 +111,63 @@ def test_batch_of_twenty_songs_leaks_nothing(qapp, tmp_path: Path, mix_44k: Path
           f"handle {handles_start} -> {handles_end}")
     assert mem_end - mem_start < 60, "memoria dell'interfaccia in crescita a ogni brano"
     assert handles_end - handles_start < 40, "handle in crescita a ogni brano"
+
+
+LONG_SONG_S = 29 * 60
+LONG_STEMS = ("vocals", "drums", "bass", "other")
+
+
+def _write_long_song(path: Path, seconds: int, rate: int = 44100) -> None:
+    """A pezzi da 60 s: il brano intero non passa mai dalla memoria del test."""
+    import numpy as np
+    import soundfile as sf
+
+    rng = np.random.default_rng(7)
+    with sf.SoundFile(str(path), "w", samplerate=rate, channels=2, subtype="PCM_16") as out:
+        for start in range(0, seconds, 60):
+            t = np.arange(start * rate, min(start + 60, seconds) * rate) / rate
+            mono = 0.3 * np.sin(2 * np.pi * 220 * t) + 0.05 * rng.standard_normal(t.size)
+            out.write(np.stack([mono, 0.8 * mono], axis=1))
+
+
+def test_a_29_minute_song_goes_through_in_blocks(tmp_path: Path):
+    """T8b2: oltre i 15 minuti il worker lavora a blocchi; gli stem devono
+    sommarsi al mix lungo tutto il brano, giunture comprese."""
+    import subprocess
+
+    import numpy as np
+    import soundfile as sf
+
+    from stemforge.model.job import SeparationJob
+    from stemforge.model.stem import StemKind
+    from stemforge.worker import protocol
+
+    song = tmp_path / "lungo.wav"
+    _write_long_song(song, LONG_SONG_S)
+    job = SeparationJob(source=song, wanted=tuple(StemKind(s) for s in LONG_STEMS),
+                        quality="fast", out_dir=tmp_path / "out")
+    started = time.monotonic()
+    proc = subprocess.Popen([sys.executable, str(CHILD), "--peak"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding="utf-8")
+    out, err = proc.communicate(job.to_json() + "\n", timeout=900)
+    peak_mb = float(re.search(r"peak_mb=(\d+)", err).group(1))
+    messages = [m for m in map(protocol.decode, out.splitlines()) if m is not None]
+    assert proc.returncode == 0, messages[-1:]
+    done = messages[-1]
+    assert isinstance(done, protocol.Done)
+    print(f"\n29 min: {time.monotonic() - started:.0f} s, picco memoria del worker {peak_mb:.0f} MB")
+
+    stems = {name: sf.SoundFile(str(Path(done.out_dir) / f"{name}.wav")) for name in LONG_STEMS}
+    try:
+        with sf.SoundFile(str(song)) as mix:
+            assert all(s.frames == mix.frames for s in stems.values())
+            for block in mix.blocks(blocksize=60 * 44100, dtype="float32"):
+                total = sum(s.read(len(block), dtype="float32") for s in stems.values())
+                assert np.abs(total - block).max() < 1e-4  # stem a 24 bit, mix a 16
+    finally:
+        for s in stems.values():
+            s.close()
+    # sorgente + 4 stem a ~0,6 GB l'uno = ~2,9 GB; misurati 3,6 GB (2026-12-02), erano
+    # 4,9 prima che la scrittura degli stem andasse a pezzi: oltre 4 GB è una copia in più
+    assert peak_mb < 4096, f"worker a {peak_mb:.0f} MB su un brano da 29 minuti"

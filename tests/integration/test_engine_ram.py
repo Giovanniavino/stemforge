@@ -118,3 +118,24 @@ def test_memory_for_blocks_never_goes_negative():
     assert blocks.memory_for_blocks(None, 10**9) is None
     assert blocks.memory_for_blocks(10**9, 2 * 10**9) == 0
     assert blocks.memory_for_blocks(3 * 10**9, 10**9) == 2 * 10**9
+
+
+def test_writing_a_stem_does_not_copy_it(tmp_path):
+    """T8b2: su 29 minuti ogni copia intera di uno stem vale ~0,6 GB. Prima la
+    scrittura ne faceva tre (trasposta contigua, |x|, x² in float64)."""
+    import tracemalloc
+
+    from stemforge.export import folder
+
+    stem = np.random.default_rng(3).uniform(-0.5, 0.5, (2, 180 * SR)).astype(np.float32)
+    tracemalloc.start()
+    try:
+        written = folder.write_stem(tmp_path, K.VOCALS, stem, SR, "wav")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < stem.nbytes / 4, f"{peak / 2**20:.0f} MB per uno stem da {stem.nbytes / 2**20:.0f}"
+    back, _ = sf.read(str(written.path), dtype="float32", always_2d=True)
+    assert np.abs(back.T - stem).max() < 1e-6  # 24 bit
+    assert written.peak_dbfs == folder.dbfs(float(np.abs(stem).max()))
+    assert abs(written.rms_dbfs - folder.dbfs(float(np.sqrt(np.mean(stem.astype(np.float64) ** 2))))) < 1e-9

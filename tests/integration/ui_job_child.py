@@ -59,7 +59,27 @@ def main() -> int:
         assemble.folder.write_manifest = _slowed(assemble.folder.write_manifest)
     # runner.main: lo stesso confine di processo del worker vero (Error, codici d'uscita)
     runner.run_job = lambda job, emit: run_job(job, emit, backends=_backends(job.quality))
-    return runner.main()
+    code = runner.main()
+    if "--peak" in sys.argv:  # test_soak.py: il python.exe di un venv è un lanciatore, misura il figlio
+        print(f"peak_mb={_peak_mb():.0f}", file=sys.stderr)
+    return code
+
+
+def _peak_mb() -> float:
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+            (n, ctypes.c_size_t) for n in ("PeakWorkingSetSize", "WorkingSetSize",
+                                           "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                                           "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage",
+                                           "PagefileUsage", "PeakPagefileUsage")]
+
+    counters = Counters(cb=ctypes.sizeof(Counters))
+    ctypes.windll.kernel32.K32GetProcessMemoryInfo(ctypes.c_void_p(-1), ctypes.byref(counters),
+                                                  counters.cb)
+    return counters.PeakPagefileUsage / 2**20
 
 
 if __name__ == "__main__":

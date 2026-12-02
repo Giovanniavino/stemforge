@@ -157,9 +157,20 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   solo Windows, misure via ctypes senza psutil): 20 brani dalla finestra vera,
   1 passed in 141 s; memoria privata 403 → 402 MB e handle 354 → 322 dal 3°
   al 20° brano, nessun worker vivo, nessuna cartella a metà.
-- [ ] **T8b2** Brano da 29 minuti col worker finto (RAM: ~0,6 GB di sorgente e
+- [x] **T8b2** Brano da 29 minuti col worker finto (RAM: ~0,6 GB di sorgente e
   4 stem; valutare mono o il percorso a blocchi con poca RAM), marker `soak`.
   macOS/Linux: misure da scrivere sulla macchina vera.
+  — FATTO 2026-12-02 (Windows): test_soak.py::test_a_29_minute_song_goes_through_in_blocks,
+  worker finto in un processo vero, stereo 44,1 kHz, 4 stem; somma degli
+  stem = mix su tutto il brano (giunture dei blocchi comprese), lunghezze
+  esatte, ~50 s. BUG corretto: picco del worker 4866 MB, di cui 1,3 GB di
+  copie fatte da export/folder.py nello scrivere ogni stem (trasposta
+  contigua per soundfile, |x| per il picco, x² in float64 per l'RMS). Ora
+  scrittura e misure a pezzi da 1M campioni: 3565 MB. Test che falliva
+  prima: test_engine_ram.py::test_writing_a_stem_does_not_copy_it (40 MB di
+  copie per 20 MB di stem). Il picco del figlio lo dichiara il figlio
+  (`--peak`): il python.exe di un venv è un lanciatore, misurarlo dà 1 MB.
+  Resta: sorgente + stem interi in RAM (~5 volte il brano), vedi Decisioni.
 - [x] **T6** RAM limitata (Job Object 4 e 8 GB), 2 core, disco lento su
   Windows; stima onesta e niente swap. Linux/macOS: da verificare sulla
   macchina vera.
@@ -205,6 +216,14 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
 
 ## Decisioni per l'utente (dal lavoro di T2)
 
+- RAM sui brani lunghi (T8b2): il worker tiene in memoria sorgente e stem
+  interi, ~5 volte il brano in float32 (29 minuti stereo: ~2,9 GB, 3,6 GB
+  misurati col worker finto), più il modello vero. Il dimensionamento dei
+  blocchi ne tiene conto, quindi su 8 GB i blocchi si accorciano invece di
+  sforare; scendere sotto vorrebbe dire scrivere gli stem su disco durante
+  i blocchi (cambio di disegno, non fatto). Da misurare sul Mac Intel da 8
+  GB col modello vero.
+
 - **Spec in conflitto:** stem sempre in PCM 24 bit (§5.7 regola 4) ma il
   clipping oltre 0 dBFS si conserva (regola 8): uno stem oltre 0 dBFS satura
   in scrittura e la somma non torna più al mix (§10.2). Riprodotto con
@@ -225,5 +244,5 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-T8b2 (brano da 29 minuti), poi T9, D1. T3 si rilancia in WSL (~/sfmut,
+T9, poi D1. T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).
