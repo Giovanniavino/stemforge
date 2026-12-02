@@ -178,12 +178,77 @@ class _MemoryStatusEx(ctypes.Structure):
     ]
 
 
+class _JobBasicLimits(ctypes.Structure):  # JOBOBJECT_BASIC_LIMIT_INFORMATION
+    _fields_ = [
+        ("PerProcessUserTimeLimit", ctypes.c_longlong),
+        ("PerJobUserTimeLimit", ctypes.c_longlong),
+        ("LimitFlags", ctypes.c_ulong),
+        ("MinimumWorkingSetSize", ctypes.c_size_t),
+        ("MaximumWorkingSetSize", ctypes.c_size_t),
+        ("ActiveProcessLimit", ctypes.c_ulong),
+        ("Affinity", ctypes.c_size_t),
+        ("PriorityClass", ctypes.c_ulong),
+        ("SchedulingClass", ctypes.c_ulong),
+    ]
+
+
+class _JobLimits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+    _fields_ = [
+        ("Basic", _JobBasicLimits),
+        ("IoInfo", ctypes.c_ulonglong * 6),
+        ("ProcessMemoryLimit", ctypes.c_size_t),
+        ("JobMemoryLimit", ctypes.c_size_t),
+        ("PeakProcessMemoryUsed", ctypes.c_size_t),
+        ("PeakJobMemoryUsed", ctypes.c_size_t),
+    ]
+
+
+class _ProcessCounters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS_EX
+    _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong)] + [
+        (name, ctypes.c_size_t) for name in (
+            "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage",
+            "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage",
+            "PagefileUsage", "PeakPagefileUsage", "PrivateUsage")]
+
+
+_JOB_EXTENDED_LIMITS = 9
+_LIMIT_PROCESS_MEMORY, _LIMIT_JOB_MEMORY = 0x100, 0x200
+
+
+def _windows_job_left() -> int | None:
+    """Memoria che il Job Object (T6: limiti di RAM) lascia ancora al
+    processo; None se il processo non ha un limite di memoria."""
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    info = _JobLimits()
+    if not kernel32.QueryInformationJobObject(
+        None, _JOB_EXTENDED_LIMITS, ctypes.byref(info), ctypes.sizeof(info), None
+    ):
+        return None  # nessun job
+    flags = info.Basic.LimitFlags
+    limits = [limit for flag, limit in ((_LIMIT_PROCESS_MEMORY, info.ProcessMemoryLimit),
+                                        (_LIMIT_JOB_MEMORY, info.JobMemoryLimit))
+              if flags & flag]
+    if not limits:
+        return None
+    counters = _ProcessCounters()
+    counters.cb = ctypes.sizeof(counters)
+    current = ctypes.c_void_p(-1)  # pseudo-handle del processo corrente
+    used = counters.PrivateUsage if kernel32.K32GetProcessMemoryInfo(
+        current, ctypes.byref(counters), counters.cb) else 0
+    # shortcut: per il limite del job conta solo questo processo, non gli altri del job;
+    # basta finché nel job gira solo il worker
+    return max(0, min(limits) - used)
+
+
 def _windows_available() -> int | None:
     status = _MemoryStatusEx()
     status.dwLength = ctypes.sizeof(_MemoryStatusEx)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):  # type: ignore[attr-defined]
         return None
-    return int(status.ullAvailPhys)
+    # ullAvailPhys è la RAM libera della macchina: dentro un job col limite vale il limite
+    job_left = _windows_job_left()
+    available = int(status.ullAvailPhys)
+    return available if job_left is None else min(available, job_left)
 
 
 def _sysctl_int(libc: ctypes.CDLL, name: str) -> int | None:
