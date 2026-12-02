@@ -26,7 +26,8 @@ corrotta).
 |---|---|---|---|
 | Test veloci verdi | win-x64 | ESEGUITO | win (Py3.12, torch 2.10) e legacy (Py3.11, torch 2.2.2) sul dev-box Windows, ultimo giro 2026-12-02 con l'exe costruito nel worktree: win 1253 passed/4 skipped, legacy 1245/12, più l'unico rosso (scansione TLS che leggeva anche packaging/dist) corretto e rilanciato a parte su entrambe (10 passed). 12 giri in ordine casuale (T8a). |
 | Test veloci verdi | mac-arm64, legacy-intel, linux-x64 | ESEGUITO (CI) | giro #123 di ci.yml su 2b51229 verde su tutti i job (macos-15, macos-15-intel, ubuntu-24.04, windows-2022, compat legacy e moderno), letto su GitHub Actions il 2026-12-02. Era rossa dal #93 (hypothesis non installato dalla CI), corretto in d40135e. Runner GitHub, non le macchine vere. |
-| Test lenti (Demucs vero) verdi | tutti | STATICO | `-m slow` nei job di release.yml; qui non eseguiti in questa fase. |
+| Test lenti (Demucs vero) verdi | win-x64 | ESEGUITO | 2026-12-03 sul dev-box, `-m slow` con i pesi veri: win 9 passed (5 min 15 s), legacy 9 passed (8 min 54 s, il 6s rilanciato a parte dopo aver copiato i pesi nella cartella privata del Python dello Store, che vede un %LOCALAPPDATA% suo). Pesi veri caricati da compat, sotto-modello uguale all'ensemble, scalabilità del singolo stem. |
+| Test lenti (Demucs vero) verdi | mac-arm64, legacy-intel, linux-x64 | STATICO | `-m slow` nei job di release.yml e in `make test-machine`. |
 | Lock valido | tutti | STATICO | job `locks` di ci.yml e `make lock-check`; non eseguiti qui. |
 | Lock legacy-intel identico nei pin al campo | legacy-intel | STATICO | pin vincolati (Py3.11, torch/torchaudio 2.2.2, numpy<2, demucs 4.0.1, PySide6 6.4.3); test_ci_compat_stack. Il confronto col Mac mini sul campo è A MANO. |
 | Pacchetto costruito | win-x64 | ESEGUITO | PyInstaller 6.22.3 dal worktree, FFmpeg LGPL incluso, 2026-12-02. L'installer Inno Setup compila (test_pkg_windows_compile; una caduta non riprodotta in T8a). |

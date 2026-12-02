@@ -382,6 +382,9 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 2. N1 Test lenti veri su Windows: `-m slow` (Demucs vero su CPU, scarica i
    pesi la prima volta) su win e legacy, in background. Riga "Test lenti" di
    RELEASE_READINESS da STATICO a ESEGUITO per win-x64.
+   FATTO 2026-12-03: win 9 passed, legacy 9 passed (il test del 6s era
+   saltato perché il Python dello Store di .venv-legacy vede un
+   %LOCALAPPDATA% privato senza quei pesi: copiati lì, rilanciato, verde).
 3. N2 Installer sul dev-box: compilare con ISCC dall'exe del worktree,
    installare in silenzio in una cartella di prova, --selftest sull'app
    installata, disinstallare, nessun residuo. Solo cartelle di prova.
