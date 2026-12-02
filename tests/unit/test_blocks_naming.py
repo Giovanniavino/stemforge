@@ -68,3 +68,10 @@ def test_out_dir_collision_gets_suffix(tmp_path: Path):
     assert second.name == "Brano (2)"
     assert third.name == "Brano (3)"
     assert first.exists() and second.exists() and third.exists()
+
+
+def test_out_dir_taken_between_check_and_create_gets_suffix(tmp_path: Path, monkeypatch):
+    # due job insieme: la cartella nasce fra il controllo e la creazione (T4d)
+    (tmp_path / "Brano").mkdir()
+    monkeypatch.setattr(Path, "exists", lambda self: False)
+    assert allocate_out_dir(tmp_path, "Brano.mp3").name == "Brano (2)"

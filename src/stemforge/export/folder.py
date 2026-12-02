@@ -66,11 +66,14 @@ def allocate_out_dir(base: Path, source_name: str) -> Path:
     stem_name = _folder_name(source_name)
     candidate = base / stem_name
     counter = 2
-    while candidate.exists():
-        candidate = base / f"{stem_name} ({counter})"
-        counter += 1
-    candidate.mkdir(parents=True)
-    return candidate
+    while True:
+        try:
+            # crea e controlla in un colpo: due job insieme non prendono la stessa cartella
+            candidate.mkdir(parents=True)
+            return candidate
+        except FileExistsError:
+            candidate = base / f"{stem_name} ({counter})"
+            counter += 1
 
 
 def _raise_if_disk_full(out_dir: Path, audio: np.ndarray, exc: Exception) -> None:
