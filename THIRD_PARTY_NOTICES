@@ -487,3 +487,12 @@ PART 3 — NATIVE LIBRARIES, RUNTIMES AND TOOLS IN THE PACKAGE
   note     : static checks on the developer's machine; nothing of them is installed by a
              lock file or bundled into the application
   source   : https://github.com/astral-sh/ruff, https://github.com/python/mypy
+
+[Development-only test tools — NOT in any package]
+  versions : hypothesis 6.170.27, sortedcontainers 2.4.0 (its only dependency); the "dev"
+             extra of pyproject.toml
+  license  : hypothesis: MPL-2.0; sortedcontainers: Apache-2.0
+  note     : property-based tests on the developer's machine and in CI; nothing of them is
+             installed by a lock file or bundled into the application
+  source   : https://github.com/HypothesisWorks/hypothesis,
+             https://github.com/grantjenks/python-sortedcontainers

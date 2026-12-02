@@ -76,7 +76,9 @@ def decode(line: str) -> Message | None:
         payload = json.loads(line)
     except ValueError:
         return None
-    cls = _TYPES.get(payload.pop("type", None))
+    kind = payload.pop("type", None)
+    # {"type": []} da una riga sporca: un tipo non hashable non è un messaggio
+    cls = _TYPES.get(kind) if isinstance(kind, str) else None
     if cls is None:
         return None
     try:
