@@ -13,8 +13,8 @@ import sys
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QEvent, Signal
-from PySide6.QtGui import QAction
+from PySide6.QtCore import QCoreApplication, QDeadlineTimer, QEvent, Signal
+from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QStackedWidget, QWidget
 
 from stemforge.model.job import SeparationJob
@@ -103,6 +103,16 @@ class MainWindow(QMainWindow):
             return
         self._help_menu.setTitle(translate("MainWindow", "&Help"))
         self._diagnostics_action.setText(translate("MainWindow", "Export Diagnostics…"))
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        # chiudere a metà è annullare (§8.3): senza, il worker muore con
+        # l'app e la cartella a metà resta su disco
+        if self._bridge.running:
+            self._bridge.cancel()
+            deadline = QDeadlineTimer(3000)  # il kill vale entro 1 s (§5.5)
+            while self._bridge.running and not deadline.hasExpired():
+                QCoreApplication.processEvents()
+        super().closeEvent(event)
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange:
