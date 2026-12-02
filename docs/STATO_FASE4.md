@@ -247,6 +247,13 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   Ora 49/52 uccisi. Conto T3b: (289 + 49 + 4 timeout) / 403 = 85%; esclusi i
   27 senza test (coperti da test_engine_disk, fuori da WSL) 91%.
   Suite: win 1275 passed/4 skipped, legacy 1267/12.
+- [ ] **T3c** Mutation testing su worker/assemble.py e worker/passes.py
+  (stesso metodo di T3b: WSL ~/sfmut3b come modello, also_copy a cartelle
+  intere + cli.py, mutmut 3.10.0 di ~/sfmut/.venv; in WSL non c'è torch,
+  quindi solo i test che girano senza; se servono test d'integrazione,
+  valutare torch CPU in ~/sfmut/.venv). Sospetti da verificare uno per uno
+  con mutmut apply su una COPIA (mai nel worktree). Ogni test nuovo deve
+  fallire col mutante; suite intere win e legacy prima del commit.
 - [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
 
@@ -311,6 +318,6 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 
 Dipendenze dev approvate dall'utente il 2026-12-02: aggiungerle una per volta
 col loro blocco (pyproject extra dev + THIRD_PARTY_NOTICES). Prossimo:
-E1 solo col via dell'utente; CI del branch verde dal #123 (2b51229).
-Coda altrimenti finita. T3 si rilancia in WSL (~/sfmut,
+T3c; E1 solo col via dell'utente. CI del branch verde dal #123
+(ultima letta: #125 su 389d209). T3 si rilancia in WSL (~/sfmut,
 comando in TEST_REPORT).
