@@ -308,6 +308,10 @@ CI #123 (2b51229) verde su tutti i job.
   free_bytes su un disco staccato girerebbe per sempre. Test nuovo
   test_free_bytes_stops_at_the_root_when_nothing_exists (con quel mutante
   fallisce, verificato). Suite: win 1290 passed/4 skipped, legacy 1282/12.
+  Stesso giro su engine/decode.py (mappatura degli errori per l'utente):
+  7 mutanti provati (corrotto/decoder assente/non supportato, DRM dal testo
+  invece che dal motivo, OGG dall'estensione invece che dal contenitore,
+  OSError nel probe, sample rate 0), tutti uccisi dai test esistenti.
 
 ## Instabilità trovate (anticipo di T8)
 
