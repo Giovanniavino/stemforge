@@ -17,6 +17,9 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    # pacchetti di prova senza release: workflow_dispatch e schedule
+    # funzionano solo dal branch di default, che questo file non l'ha ancora
+    branches: ["pacchetti/**"]
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"

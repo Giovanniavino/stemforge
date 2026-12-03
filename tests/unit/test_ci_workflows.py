@@ -141,6 +141,8 @@ def test_ci_covers_all_profiles_and_both_torch_stacks():
 def test_release_triggers():
     on = _triggers(_workflow("release.yml"))
     assert on["push"]["tags"] == ["v*"]
+    # i branch pacchetti/** costruiscono e collaudano; pubblica solo un tag
+    assert on["push"]["branches"] == ["pacchetti/**"]
     assert "workflow_dispatch" in on
     assert on["schedule"], "manca il giro settimanale (§9.6)"
 
