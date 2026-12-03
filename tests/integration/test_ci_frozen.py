@@ -272,6 +272,10 @@ def test_hostile_source_names_get_a_valid_folder(frozen_exe: Path, mix_44k: Path
                                                  tmp_path: Path, name: str):
     source = tmp_path / "sorgenti" / name
     source.parent.mkdir()
+    if os.path.abspath(source).startswith("\\\\.\\"):
+        # Windows 10 e Server 2022: CON.wav e' la console (copiarci si blocca per
+        # sempre, Release #7); un file cosi' li' non puo' esistere. Su Windows 11 si'.
+        pytest.skip(f"{name} su questo Windows e' un dispositivo, non un file")
     shutil.copy(mix_44k, source)
     process = _start_job(frozen_exe, source, tmp_path / "out")
     try:
