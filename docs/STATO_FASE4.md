@@ -300,6 +300,15 @@ test_ci_compat_stack.py::test_ci_installs_every_dev_tool_the_tests_import
 (fallisce se un tool dev importato dai test manca da uno dei due).
 CI #123 (2b51229) verde su tutti i job.
 
+- [x] **T3d** (fuori piano, 2026-12-03) Mutanti a mano su worker/preflight.py
+  e sulla stima di export/folder.py contro test_engine_disk e
+  test_engine_i18n: 7 provati, 6 uccisi già prima (file in più del
+  de-riverbero, < contro <=, arrotondamento in MB, canali, sample rate,
+  margine del 20%). Vivo: senza la guardia `probe.parent != probe`,
+  free_bytes su un disco staccato girerebbe per sempre. Test nuovo
+  test_free_bytes_stops_at_the_root_when_nothing_exists (con quel mutante
+  fallisce, verificato). Suite: win 1290 passed/4 skipped, legacy 1282/12.
+
 ## Instabilità trovate (anticipo di T8)
 
 - `test_pipeline_fake.py::test_silent_stem_warns` falliva se girava dopo

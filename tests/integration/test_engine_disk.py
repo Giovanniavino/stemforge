@@ -131,6 +131,22 @@ def test_free_bytes_walks_up_to_an_existing_folder(tmp_path):
     assert preflight.free_bytes(missing) > 0
 
 
+def test_free_bytes_stops_at_the_root_when_nothing_exists(tmp_path):
+    # cartella d'uscita su un disco staccato (chiavetta tolta): risalire deve
+    # fermarsi alla radice, non girare per sempre
+    calls = []
+
+    class Ghost(type(Path())):  # WindowsPath/PosixPath: sottoclassabile su 3.11 e 3.12
+        def exists(self, *args, **kwargs):
+            calls.append(str(self))
+            if len(calls) > 100:
+                raise RecursionError("free_bytes non si ferma alla radice")
+            return False
+
+    assert preflight.free_bytes(Ghost(tmp_path / "non" / "esiste")) > 0
+    assert calls[-1] == tmp_path.anchor
+
+
 @pytest.mark.parametrize("lang, hints", [("it", ("Libera spazio", "MB")),
                                          ("en", ("Free up space", "MB"))])
 def test_precheck_message_says_how_much_and_what_to_do(lang, hints, tmp_path, monkeypatch):
