@@ -285,8 +285,10 @@ nell'ordine. Ogni correzione ha un test che fallisce PRIMA della correzione.
   assemble_outputs: stage1.clear() e del stems[...] liberano solo RAM,
   equivalenti per l'uscita. Suite: win 1289 passed/4 skipped, legacy
   1281/12.
-- [ ] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
+- [x] **E1** Unione di fase4/audit-e-test in integrate/v3 e push (non in
   main). Chiedere prima.
+  FATTO 2026-12-03 col via dell'utente: avanzamento rapido di integrate/v3
+  (nessun commit suo da unire), CI del branch #149 verde prima.
 
 ## CI rossa sul branch (trovata in D1)
 
@@ -475,8 +477,9 @@ cancellare dopo (il disco virtuale di WSL cresce e non si restringe).
 
 Scelte dell'utente del 2026-12-03: D-a = A (unito, 615abcd), D-b = C
 (documentato nel README), N5 unito (0581071). Suite dopo le unioni: win 1303 passed/4 skipped, legacy 1295/12.
-Resta solo E1: merge di questo branch in integrate/v3, solo col via
-dell'utente. Poi le prove sulla macchina vera (vedi sopra).
+E1 fatto (integrate/v3 = questo branch). Restano le prove sulla macchina
+vera (vedi sopra) e le prove a mano di docs/RELEASE_READINESS.md. Main
+non si tocca senza il via dell'utente.
 CI del branch: ultima letta #149 su eac4d67 (dopo le unioni), verde. Dipendenze dev
 approvate il 2026-12-02: una per volta col loro blocco (pyproject extra dev
 + THIRD_PARTY_NOTICES).
