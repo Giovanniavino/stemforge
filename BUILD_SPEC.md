@@ -819,7 +819,10 @@ Perché questi numeri:
    mono** in uscita.
 4. Scrittura a **24 bit PCM** di default, sia WAV che FLAC. Mai 16 bit:
    gli stem hanno headroom bassa e il quantization noise si sente quando
-   li rialzi.
+   li rialzi. Eccezione (D-a, Fase 4): se uno stem del brano supera
+   0 dBFS il WAV di tutto il brano è **float 32 bit**, altrimenti il PCM
+   taglierebbe i picchi e la somma non rifarebbe il mix; il FLAC resta a
+   24 bit con un avviso. Nel manifest `bit_depth` è 32.
 5. **Nessuna normalizzazione, nessun limiting, nessun fade.** Se la somma
    degli stem non ricostruisce il mix (entro l'errore del modello), è un
    bug. La DAW è il posto dove si mixa.

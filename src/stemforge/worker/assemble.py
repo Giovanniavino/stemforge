@@ -125,22 +125,18 @@ def _write_files(
     outputs: dict[StemKind, np.ndarray],
     wet: np.ndarray | None,
 ) -> list[folder.WrittenStem]:
-    written: list[folder.WrittenStem] = []
-    for kind in write:
-        written.append(
-            folder.write_stem(out_dir, kind, outputs[kind], source.samplerate, job.fmt)
-        )
-    if wet is not None:
-        written.append(
-            folder.write_stem(
-                out_dir,
-                StemKind.VOCALS,
-                to_original(wet, source),
-                source.samplerate,
-                job.fmt,
-                filename=f"vocals_wet.{job.fmt}",
-            )
-        )
+    wet_out = to_original(wet, source) if wet is not None else None
+    stems = [outputs[kind] for kind in write] + ([wet_out] if wet_out is not None else [])
+    # D-a: oltre 0 dBFS il PCM taglia; il WAV passa a float per tutto il job
+    # (stessa profondità in ogni traccia della DAW). Il FLAC il float non lo fa.
+    subtype = "FLOAT" if job.fmt == "wav" and any(folder.peak_dbfs(a) > 0.0 for a in stems) else "PCM_24"
+    written = [
+        folder.write_stem(out_dir, kind, outputs[kind], source.samplerate, job.fmt, subtype=subtype)
+        for kind in write
+    ]
+    if wet_out is not None:
+        written.append(folder.write_stem(out_dir, StemKind.VOCALS, wet_out, source.samplerate, job.fmt,
+                                         filename=f"vocals_wet.{job.fmt}", subtype=subtype))
     return written
 
 
@@ -159,11 +155,13 @@ def write_all(
                         pass_count=len(plan_.passes) + 1))
     written = _write_files(job, write, source, out_dir, outputs, wet)
     dereverb_applied = wet is not None
+    as_float = job.fmt == "wav" and any(w.peak_dbfs > 0.0 for w in written)
     for w in written:
         if w.nearly_silent:
             warnings.append(t("warn.nearly_silent", file=w.path.name, peak=f"{w.peak_dbfs:.0f}"))
-        elif w.peak_dbfs > 0.0:  # il picco è del float: nel file a 24 bit è tagliato (D-a)
-            warnings.append(t("warn.clipped", file=w.path.name, peak=f"{w.peak_dbfs:+.1f}"))
+        elif w.peak_dbfs > 0.0:  # D-a: nel WAV float il picco resta, nel FLAC a 24 bit è tagliato
+            key = "warn.float32" if as_float else "warn.clipped"
+            warnings.append(t(key, file=w.path.name, peak=f"{w.peak_dbfs:+.1f}"))
     folder.write_manifest(
         out_dir=out_dir,
         source_name=job.source.name,
@@ -177,6 +175,7 @@ def write_all(
         version=__version__,
         written=written,
         dereverb=dereverb_applied,
+        bit_depth=32 if as_float else folder.BIT_DEPTH,
     )
     return JobResult(
         out_dir=out_dir,

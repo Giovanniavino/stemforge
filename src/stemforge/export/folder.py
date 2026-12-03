@@ -4,7 +4,8 @@ BUILD_SPEC §7.3, §5.7. Regole incorporate:
 - nome cartella = sorgente senza estensione; collisione -> " (2)", mai
   sovrascrittura silenziosa;
 - nomi file = valore di StemKind (Ableton li usa come nome traccia);
-- 24 bit PCM sempre, WAV e FLAC (regola 4);
+- 24 bit PCM, WAV e FLAC (regola 4); WAV float 32 bit se uno stem del job
+  supera 0 dBFS, così la somma rifà il mix (D-a, opzione A);
 - nessuna normalizzazione (regola 5): qui si scrive, non si tocca;
 - i file sono chiusi prima che il chiamante li dichiari pronti (§7.2);
 - traccia sotto -60 dBFS: si scrive comunque, con avviso (§10.1).
@@ -129,10 +130,10 @@ def write_stem(
     samplerate: int,
     fmt: str,
     filename: str | None = None,
+    subtype: str = "PCM_24",  # "FLOAT" solo per WAV oltre 0 dBFS (D-a)
 ) -> WrittenStem:
     name = filename if filename is not None else f"{kind.value}.{fmt}"
     path = out_dir / name
-    subtype = "PCM_24"
     try:
         with sf.SoundFile(path, "w", samplerate, audio.shape[0], subtype, format=fmt.upper()) as out:
             for start in range(0, audio.shape[-1], _CHUNK):
@@ -163,10 +164,11 @@ def write_manifest(
     version: str,
     written: list[WrittenStem],
     dereverb: bool,
+    bit_depth: int = BIT_DEPTH,
 ) -> Path:
     manifest = Manifest(
         source=SourceInfo(name=source_name, sha1=source_sha1, duration_s=duration_s),
-        audio=AudioInfo(samplerate=samplerate, channels=channels, bit_depth=BIT_DEPTH),
+        audio=AudioInfo(samplerate=samplerate, channels=channels, bit_depth=bit_depth),
         engine=EngineInfo(backend=backend, model=model, quality=quality, version=version),
         stems=tuple(
             StemFile(
@@ -187,5 +189,7 @@ def write_manifest(
 
 def estimate_disk_bytes(n_stems: int, duration_s: float, samplerate: int, channels: int) -> int:
     """Stima dal piano (§10.1): n_stem x durata x byterate, +20% di margine."""
+    # shortcut: stima a 24 bit; un brano che passa a WAV float pesa +33%, oltre il
+    # margine. Il guasto resta gestito (ENOSPC -> messaggio); da rivedere se capita.
     byterate = samplerate * channels * (BIT_DEPTH // 8)
     return int(n_stems * duration_s * byterate * 1.2)

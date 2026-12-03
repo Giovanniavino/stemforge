@@ -144,17 +144,30 @@ def test_silent_stem_warns(mix_44k, tmp_path, fake_backends):
     assert any("quasi silenzioso" in w for w in result.warnings)
 
 
-def test_stem_over_full_scale_warns(mix_44k, tmp_path, fake_backends):
-    # D-a: a 24 bit uno stem oltre 0 dBFS satura e la somma non torna; va detto
-    coeffs = {K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3}
-    cache, _fake = fake_backends(coeffs=coeffs)
+def test_wav_over_full_scale_goes_float_and_still_adds_up(mix_44k, tmp_path, fake_backends):
+    # D-a opzione A: col float32 il picco resta e la somma rifà il mix (§10.2)
+    cache, _fake = fake_backends(coeffs={K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3})
     result = run_job(
-        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS),
+        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS, K.BASS, K.OTHER),
         emit=lambda m: None, backends=cache,
     )
-    clipped = [w for w in result.warnings if "vocals.wav" in w and "0 dBFS" in w]
-    assert len(clipped) == 1, result.warnings
-    assert not any("drums.wav" in w and "0 dBFS" in w for w in result.warnings)
+    subtypes = {s.file: sf.info(str(result.out_dir / s.file)).subtype for s in result.stems}
+    assert set(subtypes.values()) == {"FLOAT"}, subtypes  # tutto il job, non solo lo stem alto
+    assert reconstruction_rms_dbfs(result.out_dir, mix_44k) < RECONSTRUCTION_LIMIT_DBFS
+    manifest = Manifest.from_json((result.out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest.audio.bit_depth == 32
+    assert any("vocals.wav" in w and "32 bit" in w for w in result.warnings), result.warnings
+    assert not any("tagliati" in w for w in result.warnings)
+
+
+def test_flac_over_full_scale_stays_24_bit_and_says_clipped(mix_44k, tmp_path, fake_backends):
+    cache, _fake = fake_backends(coeffs={K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3})
+    result = run_job(
+        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS, fmt="flac"),
+        emit=lambda m: None, backends=cache,
+    )
+    assert sf.info(str(result.out_dir / "vocals.flac")).subtype == "PCM_24"
+    assert any("vocals.flac" in w and "tagliati" in w for w in result.warnings), result.warnings
 
 
 def test_flac_output(mix_44k, tmp_path, fake_backends):

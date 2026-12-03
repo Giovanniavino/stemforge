@@ -92,6 +92,10 @@ IT: dict[str, str] = {
         "{file} supera 0 dBFS (picco {peak} dBFS): nel file i picchi sono "
         "tagliati e la somma degli stem non rifà esattamente il mix."
     ),
+    "warn.float32": (
+        "{file} supera 0 dBFS (picco {peak} dBFS): gli stem di questo brano "
+        "sono WAV float 32 bit, così i picchi restano interi."
+    ),
     "warn.missing_input": "{label}: manca lo stem di partenza, passata saltata.",
     "warn.unavailable.drumsplit": (
         "Il dettaglio batteria non è ancora disponibile in questa versione: "
@@ -211,6 +215,10 @@ EN: dict[str, str] = {
     "warn.clipped": (
         "{file} goes over 0 dBFS (peak {peak} dBFS): the peaks are clipped in "
         "the file and the stems no longer add up exactly to the mix."
+    ),
+    "warn.float32": (
+        "{file} goes over 0 dBFS (peak {peak} dBFS): this song's stems are "
+        "32-bit float WAV, so the peaks stay whole."
     ),
     "warn.missing_input": "{label}: the source stem is missing, pass skipped.",
     "warn.unavailable.drumsplit": (
