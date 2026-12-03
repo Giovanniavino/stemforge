@@ -127,3 +127,20 @@ def test_block_edges():
     assert blocks.output_bytes(4, 2, 100) == 4 * 2 * 100 * 4
     assert blocks.fitting_seconds(1) == 0.0 and blocks.fitting_seconds(None) == float("inf")
     assert blocks.memory_for_blocks(10, 20) == 0 and blocks.memory_for_blocks(None, 20) is None
+
+
+def test_block_accumulator_lives_on_disk_and_leaves_nothing_behind(tmp_path: Path, monkeypatch):
+    import gc
+    import tempfile
+
+    from stemforge.worker import passes
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    assert type(passes._accumulator((2, 8), on_disk=False)) is np.ndarray  # un blocco: RAM
+    acc = passes._accumulator((2, 1000), on_disk=True)
+    assert isinstance(acc, np.memmap) and not acc.any()
+    acc[:, :10] += 1.0
+    assert float(acc.sum()) == 20.0
+    del acc
+    gc.collect()
+    assert list(tmp_path.iterdir()) == []  # il file temporaneo sparisce con l'array
