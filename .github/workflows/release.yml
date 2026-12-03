@@ -184,7 +184,7 @@ jobs:
           trap 'hdiutil detach "$mount" -force' EXIT
           exe="$mount/StemForge.app/Contents/MacOS/StemForge"
           "$STEMFORGE_PY" packaging/ci/run_selftest.py "$exe" reports/selftest-dmg.json
-          STEMFORGE_FROZEN_EXE="$exe" "$STEMFORGE_PY" -m pytest tests -q -m frozen
+          STEMFORGE_FROZEN_EXE="$exe" "$STEMFORGE_PY" -m pytest tests -v -m frozen -o faulthandler_timeout=600
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.profile }}
@@ -241,7 +241,7 @@ jobs:
           mkdir -p reports
           exe="$(cygpath -w "$PWD/packaging/dist/StemForge/StemForge.exe")"
           "$STEMFORGE_PY" packaging/ci/run_selftest.py "$exe" reports/selftest-app.json
-          STEMFORGE_FROZEN_EXE="$exe" "$STEMFORGE_PY" -m pytest tests -q -m frozen
+          STEMFORGE_FROZEN_EXE="$exe" "$STEMFORGE_PY" -m pytest tests -v -m frozen -o faulthandler_timeout=600
       - name: Firma non configurata
         if: env.HAS_WINDOWS_SIGNING != 'true'
         run: |
@@ -341,7 +341,7 @@ jobs:
         run: |
           appimage="$(ls dist/StemForge-*-linux-x86_64.AppImage)"
           "$STEMFORGE_PY" packaging/ci/run_selftest.py "$appimage" reports/selftest-appimage.json
-          STEMFORGE_FROZEN_EXE="$PWD/$appimage" "$STEMFORGE_PY" -m pytest tests -q -m frozen
+          STEMFORGE_FROZEN_EXE="$PWD/$appimage" "$STEMFORGE_PY" -m pytest tests -v -m frozen -o faulthandler_timeout=600
           cp dist/StemForge-*-linux-x86_64.libs.txt reports/
       - uses: actions/upload-artifact@v7
         with:
