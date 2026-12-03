@@ -474,6 +474,6 @@ Piano notturno fatto tranne il riepilogo (punto 7). Tocca all'utente:
 - N5: unire `fase4/stem-su-disco` (CI #133 verde; la guardia sullo spazio
   è dopo, 45c0ae9) o tenerlo come prototipo;
 - E1: merge di questo branch in integrate/v3, solo col suo via.
-CI del branch: ultima letta #135 su fa27057, verde. Dipendenze dev
+CI del branch: ultima letta #146 su 9a3ec83, verde. Dipendenze dev
 approvate il 2026-12-02: una per volta col loro blocco (pyproject extra dev
 + THIRD_PARTY_NOTICES).
