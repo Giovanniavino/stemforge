@@ -248,8 +248,10 @@ a = Analysis(
 if IS_MAC:
     # torchaudio porta sox e i suoi codec, compilati per macOS 12 (oltre il
     # minimo §2.1): StemForge ne usa solo functional.resample, l'I/O e' soundfile/FFmpeg
+    # nel TOC la cartella e' torchaudio/.dylibs: __dot__dylibs e' il nome che prende nell'.app
     def _no_sox(toc):
-        return [e for e in toc if "__dot__dylibs" not in e[0] and "libtorchaudio_sox" not in e[0]]
+        return [e for e in toc
+                if not e[0].replace("\\", "/").startswith(("torchaudio/.dylibs/", "torchaudio/__dot__dylibs/")) and "libtorchaudio_sox" not in e[0]]
 
     a.binaries = _no_sox(a.binaries)
     a.datas = _no_sox(a.datas)

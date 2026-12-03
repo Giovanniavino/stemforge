@@ -147,7 +147,7 @@ def test_mac_bundles_leave_out_torchaudio_sox(tmp_path, monkeypatch):
         init(self, *args, **kwargs)
         if "binaries" in kwargs:
             self.binaries = self.binaries + [
-                ("torchaudio/__dot__dylibs/libsox.3.dylib", "/x/libsox.3.dylib", "BINARY"),
+                ("torchaudio/.dylibs/libsox.3.dylib", "/x/libsox.3.dylib", "BINARY"),  # nome nel TOC
                 ("torchaudio/lib/libtorchaudio_sox.so", "/x/libtorchaudio_sox.so", "BINARY"),
                 ("torchaudio/lib/libtorchaudio.so", "/x/libtorchaudio.so", "BINARY"),
             ]
