@@ -3,7 +3,7 @@
 > Documento unico e autosufficiente. Chi implementa non deve chiedere nulla:
 > ogni decisione è già presa qui, con la motivazione accanto.
 
-Versione spec: 3.0 · Target: **quattro profili di build — Mac Intel 10.15+, Mac Apple Silicon 11+, Windows 10/11 x64, Linux x64** (§2) · Data: 2026-11-09
+Versione spec: 3.0 · Target: **quattro profili di build — Mac Intel 10.15+, Mac Apple Silicon 14+, Windows 10/11 x64, Linux x64** (§2) · Data: 2026-11-09
 
 ### Changelog 2.3 → 3.0 — "per più persone possibili"
 
@@ -44,7 +44,7 @@ la porta a ogni Mac e a Windows e Linux **senza toccare quel profilo**.
 | 4 | DirectML | **no** | torch-directml fermo a 09-2024, solo versioni dev, legato a torch 2.4.1; la STFT complessa di Demucs non è supportata |
 | 5 | Lingue | **italiano e inglese**, struttura Qt Linguist pronta | le altre richiedono revisione madrelingua |
 | 6 | Esportazione kit | **fuori** da questo lavoro | non-obiettivo di §0 |
-| — | Matrice | arm64 da **macOS 11** (non 12); Windows **solo CPU** nella v3; Intel con DMG costruito in CI | §2 |
+| — | Matrice | arm64 da **macOS 14** (era 11, rivisto il 2026-12-03); Windows **solo CPU** nella v3; Intel con DMG costruito in CI | §2 |
 
 ### Changelog 2.2 → 2.3
 
@@ -292,16 +292,18 @@ strade:
 | Profilo | Sistema minimo | Accelerazione | Pacchetto | Collaudo |
 |---|---|---|---|---|
 | `legacy-intel` | macOS 10.15, Mac Intel | solo CPU | DMG x86_64 + installer zip (§9.5) | CI su runner Intel + Mac mini 2012 a mano |
-| `mac-arm64` | macOS 11, Apple Silicon | MPS validato (D8) | DMG arm64 | CI su runner arm64 (senza GPU: MPS solo a mano) |
+| `mac-arm64` | macOS 14, Apple Silicon | MPS validato (D8) | DMG arm64 | CI su runner arm64 (senza GPU: MPS solo a mano) |
 | `win-x64` | Windows 10 1809+ / 11, x64 | solo CPU | installer Inno Setup | CI + dev-box: installa, separa, disinstalla |
 | `linux-x64` | glibc ≥ 2.28 (Ubuntu 20.04, Debian 11, Fedora 29 e successive) | solo CPU | AppImage | CI su Ubuntu |
 
 Perché questi minimi:
 
-- **macOS 11 su Apple Silicon**: torch 2.10, torchaudio 2.10, PySide6
-  6.7.3 hanno wheel `macosx_11_0`; ogni Mac M1 è uscito con macOS 11.
-  Dalla 2.12 torch chiede macOS 14: per questo il profilo si ferma alla
-  serie 2.10, che copre ogni Mac Apple Silicon esistente.
+- **macOS 14 su Apple Silicon** (era 11; rivisto il 2026-12-03 dopo il
+  primo giro di release.yml): le wheel di torch 2.10 sono `macosx_11_0`,
+  ma la `libomp.dylib` che portano dentro chiede macOS 14, e così le
+  wheel di numpy 2.x che pip sceglie su un Mac recente. Ogni Mac con chip
+  Apple può installare macOS 14 Sonoma: si escludono solo i Mac non
+  aggiornati. Lo stack del profilo non cambia.
 - **macOS 10.15 su Intel**: il Mac mini 2012 si ferma a Catalina, e Qt
   6.4 è l'ultima che ci gira.
 - **Windows solo CPU**: un torch CUDA per Windows pesa ~2,5 GB, oltre il
@@ -315,7 +317,7 @@ Perché questi minimi:
 | Componente | `legacy-intel` | `mac-arm64`, `win-x64`, `linux-x64` | Perché |
 |---|---|---|---|
 | Python | **3.11** | **3.12** | PySide6 6.4 richiede < 3.12 |
-| torch / torchaudio | **2.2.2** | **2.10.0** | 2.2.2: ultima con wheel macOS x86_64. 2.10: ultima per macOS 11 arm64 |
+| torch / torchaudio | **2.2.2** | **2.10.0** | 2.2.2: ultima con wheel macOS x86_64. 2.10: il profilo arm64 resta su questa serie |
 | numpy | **≥ 1.26, < 2** | ≥ 1.26, < 3 | torch 2.2 è compilato contro numpy 1.x |
 | PySide6 | **6.4.3** | **6.7.3** | 6.4: ultima Qt per macOS < 11. 6.7: ultima per macOS 11. Il codice usa solo API presenti nella 6.4 |
 | demucs | **4.0.1** | **4.0.1** | la 4.1 porta `sphn` (Rust, senza wheel per mac x86_64/cp311): build da sorgente sul target, visto sul campo l'11-08-2026. Sui profili moderni la 4.0.1 è verificata con torch 2.10 (test lenti, 09-11-2026) |
@@ -1153,7 +1155,7 @@ le differenze arrivano da variabili d'ambiente impostate dalla CI
 (architettura, macOS minimo, identità di firma):
 
 - **Due build Mac distinte**, `x86_64` (`legacy-intel`, macOS 10.15) e
-  `arm64` (`mac-arm64`, macOS 11): universal2 è impossibile con due torch
+  `arm64` (`mac-arm64`, macOS 14): universal2 è impossibile con due torch
   diversi (D7). La build Intel gira anche su Apple Silicon via Rosetta,
   ma più lenta e senza GPU: la documentazione indirizza al DMG giusto.
 - Sui Mac si usa il **Python ufficiale di python.org**, compilato per

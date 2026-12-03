@@ -135,7 +135,7 @@ def test_legacy_intel_is_x86_64_for_catalina(tmp_path, monkeypatch):
 def test_mac_arm64_is_arm64_for_big_sur(tmp_path, monkeypatch):
     made = run_spec(tmp_path, monkeypatch, "darwin", "arm64", ffmpeg_for="mac-arm64")
     assert made["EXE"].kwargs["target_arch"] == "arm64"
-    assert made["BUNDLE"].kwargs["info_plist"]["LSMinimumSystemVersion"] == "11.0"
+    assert made["BUNDLE"].kwargs["info_plist"]["LSMinimumSystemVersion"] == "14.0"
     assert _dest(made["Analysis"].kwargs["binaries"], "ffmpeg") == ["ffmpeg"]
 
 

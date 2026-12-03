@@ -32,7 +32,7 @@ everywhere; only the pinned libraries differ.
 | Profile | Machines | Python | torch | PySide6 | Lock file |
 |---|---|---|---|---|---|
 | `legacy-intel` | Intel Mac, macOS 10.15+ | 3.11 | 2.2.2 | 6.4.3 | `requirements-macos-x86_64.lock` |
-| `mac-arm64` | Apple Silicon, macOS 11+ | 3.12 | 2.10.0 | 6.7.3 | `requirements-macos-arm64.lock` |
+| `mac-arm64` | Apple Silicon, macOS 14+ | 3.12 | 2.10.0 | 6.7.3 | `requirements-macos-arm64.lock` |
 | `win-x64` | Windows 10 1809+ / 11, x64 | 3.12 | 2.10.0 | 6.7.3 | `requirements-windows-x64.lock` |
 | `linux-x64` | glibc ≥ 2.28, x64 | 3.12 | 2.10.0 | 6.7.3 | `requirements-linux-x64.lock` |
 

@@ -7,7 +7,7 @@ computer: no account, no cloud, no telemetry.
 
 | Your computer | File |
 |---|---|
-| Mac with Apple chip (M1, M2, M3, M4…), macOS 11 Big Sur or later | `StemForge-…-macos-arm64.dmg` |
+| Mac with Apple chip (M1, M2, M3, M4…), macOS 14 Sonoma or later | `StemForge-…-macos-arm64.dmg` |
 | Mac with Intel processor, macOS 10.15 Catalina or later | `StemForge-…-macos-x86_64.dmg` |
 | PC with Windows 10 (1809 or later) or Windows 11, 64-bit | `StemForge-…-windows-x64-setup.exe` |
 | PC with Linux x64, glibc 2.28 or later (Ubuntu 20.04, Debian 11, Fedora 29 and later) | `StemForge-…-linux-x86_64.AppImage` |
@@ -81,7 +81,7 @@ computer: niente account, niente cloud, niente telemetria.
 
 | Il tuo computer | File |
 |---|---|
-| Mac con chip Apple (M1, M2, M3, M4…), macOS 11 Big Sur o successivo | `StemForge-…-macos-arm64.dmg` |
+| Mac con chip Apple (M1, M2, M3, M4…), macOS 14 Sonoma o successivo | `StemForge-…-macos-arm64.dmg` |
 | Mac con processore Intel, macOS 10.15 Catalina o successivo | `StemForge-…-macos-x86_64.dmg` |
 | PC con Windows 10 (1809 o successiva) o Windows 11, 64 bit | `StemForge-…-windows-x64-setup.exe` |
 | PC con Linux x64, glibc 2.28 o successiva (Ubuntu 20.04, Debian 11, Fedora 29 e successive) | `StemForge-…-linux-x86_64.AppImage` |

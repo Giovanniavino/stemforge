@@ -54,7 +54,7 @@ endif
 # PySide6 6.4 (legacy-intel) richiede Python < 3.12 (§2.2)
 PYVER := $(if $(filter legacy-intel,$(PROFILE)),3.11,3.12)
 MACOS_MIN_legacy-intel := 10.15
-MACOS_MIN_mac-arm64    := 11.0
+MACOS_MIN_mac-arm64    := 14.0
 DMG_ARCH_legacy-intel  := x86_64
 DMG_ARCH_mac-arm64     := arm64
 

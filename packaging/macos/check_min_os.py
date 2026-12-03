@@ -3,7 +3,7 @@
     python packaging/macos/check_min_os.py packaging/dist/StemForge.app 10.15 [--arch x86_64]
 
 I runner di CI hanno solo macOS recenti, ma l'app promette 10.15 (Intel)
-e 11.0 (Apple Silicon). Ogni file Mach-O dichiara il macOS minimo con cui
+e 14.0 (Apple Silicon). Ogni file Mach-O dichiara il macOS minimo con cui
 è stato compilato (LC_BUILD_VERSION minos, o LC_VERSION_MIN_MACOSX): se
 anche una sola libreria del pacchetto chiede di più, su quei Mac l'app
 non si apre. Questo controllo lo scopre in CI, senza avere quei Mac.

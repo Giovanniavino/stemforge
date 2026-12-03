@@ -7,7 +7,7 @@ macchine:
 - **A. Mac mini 2012**, macOS 10.15 Catalina, Intel. Si provano sia il
   DMG `macos-x86_64` sia lo zip `StemForge-Installer.zip`, e i due
   devono comportarsi allo stesso modo.
-- **B. Un Mac Apple Silicon** (M1 o successivo, macOS 11 o successivo).
+- **B. Un Mac Apple Silicon** (M1 o successivo, macOS 14 o successivo).
   Si prova il DMG `macos-arm64`.
 
 Ogni riga si spunta solo se l'esito è **esattamente** quello atteso. Se
@@ -113,7 +113,7 @@ quella di m4a/aac/alac, se lo zip non contiene FFmpeg.
 
 - [ ] Stesso comportamento.
 
-## B. Mac Apple Silicon — macOS 11 o successivo
+## B. Mac Apple Silicon — macOS 14 o successivo
 
 ### B1. DMG arm64 (`StemForge-<versione>-macos-arm64.dmg`)
 
@@ -121,7 +121,7 @@ quella di m4a/aac/alac, se lo zip non contiene FFmpeg.
 - [ ] Contenuto del pacchetto (sezione D, colonna arm64): tutte le
       righe danno l'esito atteso.
 - [ ] Primo avvio senza Developer ID:
-  - macOS 11–14: click destro → Apri → Apri;
+  - macOS 14: click destro → Apri → Apri;
   - macOS 15 e successivi: il primo doppio click viene bloccato. Vai in
     Impostazioni di Sistema → Privacy e sicurezza → "Apri comunque",
     conferma con la password.
@@ -200,7 +200,7 @@ va incollato una volta prima delle righe.
 
 | Riga | Comando | Intel (A1, A2) | arm64 (B1) |
 |---|---|---|---|
-| D1 | `defaults read "$A/Contents/Info" LSMinimumSystemVersion` | `10.15` | `11.0` |
+| D1 | `defaults read "$A/Contents/Info" LSMinimumSystemVersion` | `10.15` | `14.0` |
 | D2 | `file "$A/Contents/MacOS/StemForge"` | `x86_64` | `arm64` |
 | D3 | `file "$A/Contents/Frameworks/ffmpeg/ffmpeg"` | `Mach-O 64-bit executable x86_64` | `Mach-O 64-bit executable arm64` |
 | D4 | `ls "$A/Contents/Frameworks" \| grep -iE '^av($\|\.)'` | nessuna riga: PyAV (GPLv3) assente, D9 | idem |

@@ -91,7 +91,7 @@ jobs:
       matrix:
         include:
           # macos-14 e' ritirato (run del 09-11-2026): Apple Silicon su macos-15
-          - { profile: mac-arm64, os: macos-15, python: "3.12", lock: requirements-macos-arm64.lock, arch: arm64, min: "11.0" }
+          - { profile: mac-arm64, os: macos-15, python: "3.12", lock: requirements-macos-arm64.lock, arch: arm64, min: "14.0" }
           - { profile: legacy-intel, os: macos-15-intel, python: "3.11", lock: requirements-macos-x86_64.lock, arch: x86_64, min: "10.15" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 300

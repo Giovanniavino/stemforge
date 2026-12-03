@@ -47,7 +47,7 @@ contains one file per kind of computer. Pick the row that matches yours:
 
 | Your computer | Download | Acceleration |
 |---|---|---|
-| Mac with Apple chip (M1, M2, M3, M4…), macOS 11 Big Sur or later | `StemForge-<version>-macos-arm64.dmg` | Apple GPU, after a correctness check |
+| Mac with Apple chip (M1, M2, M3, M4…), macOS 14 Sonoma or later | `StemForge-<version>-macos-arm64.dmg` | Apple GPU, after a correctness check |
 | Mac with Intel processor, macOS 10.15 Catalina or later | `StemForge-<version>-macos-x86_64.dmg` | CPU only |
 | PC with Windows 10 (1809 or later) or Windows 11, 64-bit | `StemForge-<version>-windows-x64-setup.exe` | CPU only |
 | PC with Linux x64 (Ubuntu 20.04, Debian 11, Fedora 29 or later) | `StemForge-<version>-linux-x86_64.AppImage` | CPU only |
@@ -67,7 +67,7 @@ downloaded is exactly the one published ([how](#check-the-sha-256)).
 | Profile | Minimum system |
 |---|---|
 | Mac Intel (`legacy-intel`) | macOS 10.15 Catalina, any Intel Mac that runs it (a 2012 Mac mini is enough) |
-| Mac Apple Silicon (`mac-arm64`) | macOS 11 Big Sur — every Apple Silicon Mac |
+| Mac Apple Silicon (`mac-arm64`) | macOS 14 Sonoma — every Apple Silicon Mac can install it |
 | Windows (`win-x64`) | Windows 10 version 1809 or Windows 11, x64 |
 | Linux (`linux-x64`) | glibc 2.28 or newer (Ubuntu 20.04, Debian 11, Fedora 29 and later), x64 |
 

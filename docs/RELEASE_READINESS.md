@@ -39,7 +39,7 @@ documentati nel README, stem dei brani lunghi su disco durante i blocchi.
 | `--selftest` sul pacchetto come lo riceve l'utente | win-x64 | ESEGUITO | 2026-12-02 sul dev-box: installer Inno Setup compilato dall'exe del worktree (137,7 MiB), packaging/ci/verify_windows_installer.py in una cartella di prova con spazi e accenti: installazione silenziosa per utente, menu Start, "Apri con" per 12 estensioni senza cambiare le predefinite, app aperta su un wav viva dopo 10 s, --selftest dell'app installata riuscito, disinstallazione pulita (registro, menu Start, cartella), modelli dell'utente intatti. Non eseguito: --matrix (cartella predefinita e percorso oltre 200 caratteri), lo fa release.yml. |
 | `--selftest` e batteria `frozen` | mac, linux | STATICO | release.yml sul DMG montato e sull'AppImage. |
 | Batteria `frozen` (T9) | win-x64 | ESEGUITO | 10 passed contro l'exe ricostruito dopo la correzione di allocate_out_dir: selftest, file rotti, m4a nel pacchetto, kill entro 1 s, nomi ostili, cartella di uscita impossibile. |
-| Nessun binario Mac oltre il macOS promesso | mac | STATICO | `make check-min-os` (11.0 arm64, 10.15 Intel) in release.yml. |
+| Nessun binario Mac oltre il macOS promesso | mac | STATICO | `make check-min-os` (14.0 arm64, 10.15 Intel) in release.yml. |
 | Installare, separare un brano vero, trascinarlo, disinstallare | win-x64 | A MANO | dev-box Windows, utente. |
 | DMG Intel sul Mac mini 2012 (come lo zip) | legacy-intel | A MANO | utente, sul Mac mini. |
 | DMG arm64 su Apple Silicon, verdetto MPS positivo | mac-arm64 | A MANO | utente, su un Mac Apple Silicon. |

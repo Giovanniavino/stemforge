@@ -50,7 +50,7 @@ from stemforge import __version__  # noqa: E402
 # profilo -> (sys.platform richiesto, architettura Mac, macOS minimo)
 PROFILES = {
     "legacy-intel": ("darwin", "x86_64", "10.15"),
-    "mac-arm64": ("darwin", "arm64", "11.0"),
+    "mac-arm64": ("darwin", "arm64", "14.0"),
     "win-x64": ("win32", None, None),
     "linux-x64": ("linux", None, None),
 }

@@ -10,7 +10,7 @@ file per ogni tipo di computer. Scegli la riga che corrisponde al tuo:
 
 | Il tuo computer | File da scaricare | Accelerazione |
 |---|---|---|
-| Mac con chip Apple (M1, M2, M3, M4…), macOS 11 Big Sur o successivo | `StemForge-<versione>-macos-arm64.dmg` | GPU Apple, dopo un controllo di correttezza |
+| Mac con chip Apple (M1, M2, M3, M4…), macOS 14 Sonoma o successivo | `StemForge-<versione>-macos-arm64.dmg` | GPU Apple, dopo un controllo di correttezza |
 | Mac con processore Intel, macOS 10.15 Catalina o successivo | `StemForge-<versione>-macos-x86_64.dmg` | solo CPU |
 | PC con Windows 10 (versione 1809 o successiva) o Windows 11, 64 bit | `StemForge-<versione>-windows-x64-setup.exe` | solo CPU |
 | PC con Linux x64 (Ubuntu 20.04, Debian 11, Fedora 29 o successive) | `StemForge-<versione>-linux-x86_64.AppImage` | solo CPU |
@@ -31,7 +31,7 @@ scaricato sia proprio quello pubblicato ([come si fa](#controllare-lo-sha-256)).
 | Profilo | Sistema minimo |
 |---|---|
 | Mac Intel (`legacy-intel`) | macOS 10.15 Catalina, qualunque Mac Intel che lo installi (basta un Mac mini del 2012) |
-| Mac Apple Silicon (`mac-arm64`) | macOS 11 Big Sur: ogni Mac con chip Apple |
+| Mac Apple Silicon (`mac-arm64`) | macOS 14 Sonoma: ogni Mac con chip Apple lo può installare |
 | Windows (`win-x64`) | Windows 10 versione 1809 o Windows 11, 64 bit |
 | Linux (`linux-x64`) | glibc 2.28 o successiva (Ubuntu 20.04, Debian 11, Fedora 29 e successive), 64 bit |
 
