@@ -245,16 +245,18 @@ a = Analysis(
     ],
 )
 
-if IS_MAC:
-    # torchaudio porta sox e i suoi codec, compilati per macOS 12 (oltre il
-    # minimo §2.1): StemForge ne usa solo functional.resample, l'I/O e' soundfile/FFmpeg
-    # nel TOC la cartella e' torchaudio/.dylibs: __dot__dylibs e' il nome che prende nell'.app
-    def _no_sox(toc):
-        return [e for e in toc
-                if not e[0].replace("\\", "/").startswith(("torchaudio/.dylibs/", "torchaudio/__dot__dylibs/")) and "libtorchaudio_sox" not in e[0]]
+if IS_MAC and MAC_ARCH == "x86_64":
+    # torchaudio porta sox e i suoi codec compilati per macOS 12, oltre il 10.15 di
+    # legacy-intel: StemForge usa solo functional.resample (l'I/O e' soundfile/FFmpeg).
+    # Resta libc++, che serve a libtorchaudio.so (selftest della Release #5).
+    # Nel TOC la cartella e' torchaudio/.dylibs; __dot__dylibs e' il nome nell'.app.
+    def _sox_only(name):
+        name = name.replace("\\", "/")
+        in_dylibs = name.startswith(("torchaudio/.dylibs/", "torchaudio/__dot__dylibs/"))
+        return (in_dylibs and "/libc++" not in name) or "libtorchaudio_sox" in name
 
-    a.binaries = _no_sox(a.binaries)
-    a.datas = _no_sox(a.datas)
+    a.binaries = [e for e in a.binaries if not _sox_only(e[0])]
+    a.datas = [e for e in a.datas if not _sox_only(e[0])]
 
 pyz = PYZ(a.pure)
 

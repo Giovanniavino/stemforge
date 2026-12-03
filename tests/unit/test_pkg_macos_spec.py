@@ -140,7 +140,8 @@ def test_mac_arm64_is_arm64_for_big_sur(tmp_path, monkeypatch):
 
 
 def test_mac_bundles_leave_out_torchaudio_sox(tmp_path, monkeypatch):
-    # sox e i codec di torchaudio chiedono macOS 12 (Release #1): fuori dai Mac, non da Linux
+    # sox e i codec di torchaudio chiedono macOS 12 (Release #1): fuori dal solo Mac Intel;
+    # libc++ resta, serve a libtorchaudio.so (Release #5)
     init = _Recorder.__init__
 
     def with_torchaudio(self, *args, **kwargs):
@@ -148,16 +149,17 @@ def test_mac_bundles_leave_out_torchaudio_sox(tmp_path, monkeypatch):
         if "binaries" in kwargs:
             self.binaries = self.binaries + [
                 ("torchaudio/.dylibs/libsox.3.dylib", "/x/libsox.3.dylib", "BINARY"),  # nome nel TOC
+                ("torchaudio/.dylibs/libc++.1.0.dylib", "/x/libc++.1.0.dylib", "BINARY"),
                 ("torchaudio/lib/libtorchaudio_sox.so", "/x/libtorchaudio_sox.so", "BINARY"),
                 ("torchaudio/lib/libtorchaudio.so", "/x/libtorchaudio.so", "BINARY"),
             ]
 
     monkeypatch.setattr(_Recorder, "__init__", with_torchaudio)
-    for system, machine, kept in (("darwin", "x86_64", 1), ("darwin", "arm64", 1), ("linux", "x86_64", 3)):
+    for system, machine, kept in (("darwin", "x86_64", 2), ("darwin", "arm64", 4), ("linux", "x86_64", 4)):
         made = run_spec(tmp_path / f"{system}-{machine}", monkeypatch, system, machine)
         torchaudio = [e[0] for e in made["Analysis"].binaries if e[0].startswith("torchaudio/")]
         assert len(torchaudio) == kept, (system, machine, torchaudio)
-        assert "torchaudio/lib/libtorchaudio.so" in torchaudio
+        assert {"torchaudio/lib/libtorchaudio.so", "torchaudio/.dylibs/libc++.1.0.dylib"} <= set(torchaudio)
 
 
 def test_windows_gets_exe_version_and_no_mac_options(tmp_path, monkeypatch):
