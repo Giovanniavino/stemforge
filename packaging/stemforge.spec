@@ -245,6 +245,15 @@ a = Analysis(
     ],
 )
 
+if IS_MAC:
+    # torchaudio porta sox e i suoi codec, compilati per macOS 12 (oltre il
+    # minimo §2.1): StemForge ne usa solo functional.resample, l'I/O e' soundfile/FFmpeg
+    def _no_sox(toc):
+        return [e for e in toc if "__dot__dylibs" not in e[0] and "libtorchaudio_sox" not in e[0]]
+
+    a.binaries = _no_sox(a.binaries)
+    a.datas = _no_sox(a.datas)
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

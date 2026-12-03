@@ -516,10 +516,9 @@ jobs:
   prova:
     name: Pre-release di prova in bozza
     # solo i branch pacchetti/**: una bozza marcata pre-release con i pacchetti
-    # verdi; pubblicarla e' un click umano. Il Mac Intel resta fuori (scelta
-    # dell'utente del 2026-12-03), quindi non si aspetta tutta la matrice macos.
+    # verdi di tutti e quattro i profili; pubblicarla e' un click umano.
     if: >-
-      always() && startsWith(github.ref, 'refs/heads/pacchetti/')
+      always() && startsWith(github.ref, 'refs/heads/pacchetti/') && needs.macos.result == 'success'
       && needs.windows.result == 'success' && needs.verify-windows.result == 'success'
       && needs.linux.result == 'success' && needs.verify-linux.result == 'success'
     needs: [version, macos, windows, linux, verify-windows, verify-linux]
@@ -537,8 +536,8 @@ jobs:
       - name: SHA256SUMS.txt
         working-directory: release
         run: |
-          # il DMG arm64 c'e' solo se il suo job ha passato selftest e batteria frozen
-          ls StemForge-*-macos-arm64.dmg StemForge-*-windows-x64-setup.exe StemForge-*-linux-x86_64.AppImage
+          # ogni pacchetto c'e' solo se il suo job ha passato selftest e batteria frozen
+          ls StemForge-*-macos-arm64.dmg StemForge-*-macos-x86_64.dmg StemForge-*-windows-x64-setup.exe StemForge-*-linux-x86_64.AppImage
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Bozza pre-release (mai pubblicata da qui)
@@ -547,7 +546,10 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           {
-            echo "**Versione di prova / test build** ($GITHUB_REF_NAME, ${GITHUB_SHA::7}): app non firmate; il pacchetto Mac Intel non c'e'."
+            echo "**Versione di prova / test build** ($GITHUB_REF_NAME, ${GITHUB_SHA::7}): app non firmate (vedi le istruzioni per Gatekeeper e SmartScreen qui sotto)."
+            echo
+            tree="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+            echo "Come provarlo: checklist a mano [macOS]($tree/docs/manual/macos.md), [Linux]($tree/docs/manual/linux.md), [DAW]($tree/docs/daw/checklist.md); prova completa dal sorgente di questo commit: \`make dev && make build && make test-machine\` (rapporto in \`packaging/build/machine-report-<profilo>.txt\`)."
             echo
             cat packaging/release-notes.md
           } > notes.md
