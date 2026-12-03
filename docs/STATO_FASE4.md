@@ -471,7 +471,7 @@ Piano notturno fatto tranne il riepilogo (punto 7). Tocca all'utente:
 - D-a: unire `fase4/da-float32` (opzione A, CI #130 verde) o restare
   all'avviso (B, già qui);
 - D-b: C (lasciare così) o B ridotta a un avviso; A è scartata (vedi D-b);
-- N5: unire `fase4/stem-su-disco` (CI #133 verde; la guardia sullo spazio
+- N5: unire `fase4/stem-su-disco` (CI #133 e #137 verdi; la guardia sullo spazio
   è dopo, 45c0ae9) o tenerlo come prototipo;
 - E1: merge di questo branch in integrate/v3, solo col suo via.
 CI del branch: ultima letta #146 su 9a3ec83, verde. Dipendenze dev
