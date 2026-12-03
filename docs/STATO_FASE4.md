@@ -313,7 +313,13 @@ CI #123 (2b51229) verde su tutti i job.
   101, win, una volta su 12): APERTO, non riprodotto (suite col seme 101 e 30
   ripetizioni verdi). Il messaggio del giro fallito non è stato salvato; se
   ricapita, il RuntimeError contiene stdout/stderr di ISCC. Ipotesi non
-  verificata: antivirus che blocca il setup appena scritto.
+  verificata: antivirus che blocca il setup appena scritto. Fatto nuovo
+  (2026-12-02, N2): ISCC esce con "Out of memory" quando la RAM libera
+  scende a ~1,4 GB (WSL e un gioco aperti); con la RAM libera compila. È
+  l'ipotesi più probabile per la caduta di T8a, non dimostrata.
+- Test nuovi di questa notte (test_pipeline_derived, test_platform,
+  test_engine_ram, test_pipeline_fake) più tests/unit: 8 ordini casuali
+  (semi 11-88) su win e legacy, tutti verdi (698/1 e 694/5).
 
 ## Decisioni per l'utente (dal lavoro di T2)
 
