@@ -322,6 +322,7 @@ useful to you, see [Support and donations](#support-and-donations).
 | "Almost silent" notice on a stem | That instrument is (nearly) absent from the song. The file is written anyway. |
 | One song in a batch fails | The others carry on; you get a summary at the end. |
 | "The file is longer than 30 minutes" | Split it in your DAW or audio editor first: StemForge refuses files over 30 minutes. |
+| An MP3's stems are a little longer or shorter than the song | Some MP3s carry a damaged length header, and the decoder trusts it. Re-save the file (or convert it to WAV) in an audio editor and drop it again. |
 | The estimate was wrong | It improves with every completed job. If it is far off, [export diagnostics](#export-diagnostics) and open an issue. |
 | Dragging into the DAW does nothing | Drag the stems into a track area/arrangement, not onto a plugin. Or use **Show in Finder/Explorer** and drag from there. |
 

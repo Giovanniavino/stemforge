@@ -18,12 +18,10 @@ batteria `frozen` sull'exe, installer installato e disinstallato sul
 dev-box. Restano da fare: tutto quello che riguarda macOS e Linux, che qui
 non è stato eseguito (la CI del branch è verde, ultima letta #146, ma copre
 solo i test veloci, non build, pacchetti e selftest di macOS e Linux); le
-prove a mano della checklist. Mancano anche le scelte dell'utente: clipping
-oltre 0 dBFS (avviso già qui; WAV float proposto sul branch
-`fase4/da-float32`), MP3 con intestazione Xing corrotta (la correzione
-proposta si è rivelata peggiore: raccomandazione rivista in
-docs/STATO_FASE4.md), il prototipo che dimezza la RAM dei brani lunghi
-(`fase4/stem-su-disco`).
+prove a mano della checklist. Scelte dell'utente del 2026-12-03, già in
+questo branch: stem WAV in float 32 bit quando un picco supera 0 dBFS (FLAC
+a 24 bit con avviso), MP3 con intestazione Xing corrotta lasciati così e
+documentati nel README, stem dei brani lunghi su disco durante i blocchi.
 
 ## Criteri di M7
 

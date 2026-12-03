@@ -349,6 +349,8 @@ CI #123 (2b51229) verde su tutti i job.
   sforare; scendere sotto vorrebbe dire scrivere gli stem su disco durante
   i blocchi (cambio di disegno, non fatto). Da misurare sul Mac Intel da 8
   GB col modello vero.
+  SCELTA dell'utente 2026-12-03: N5 unito (0581071), gli stem dei passaggi a
+  blocchi vanno su disco quando c'è posto (vedi N5 nel piano notturno).
 
 - **D-a, stem oltre 0 dBFS.** Regola 4 di §5.7: stem sempre in PCM 24 bit;
   §10.2: la somma degli stem deve rifare il mix. Uno stem che supera 0 dBFS
@@ -364,7 +366,9 @@ CI #123 (2b51229) verde su tutti i job.
   Raccomandazione: **A** (è l'unica che tiene l'invariante, cuore di §10.2).
   FATTO 2026-12-02 l'avviso, che serve sia ad A sia a B: "warn.clipped" per
   ogni stem con picco oltre 0 dBFS (test_pipeline_fake.py::
-  test_stem_over_full_scale_warns, falliva prima). Suite: win 1278 passed/4 skipped, legacy 1270/12. Resta la scelta A/B.
+  test_stem_over_full_scale_warns, falliva prima). Suite: win 1278 passed/4 skipped, legacy 1270/12.
+  SCELTA dell'utente 2026-12-03: **A**. `fase4/da-float32` unito in questo
+  branch (615abcd).
 - **D-b, MP3 con intestazione Xing che mente.** libsndfile si fida del
   conteggio dei frame: se è in eccesso un file di 2 s esce "troppo lungo",
   se è in difetto l'audio si accorcia senza avviso (88200 → 43272 campioni).
@@ -393,7 +397,9 @@ CI #123 (2b51229) verde su tutti i job.
   nessun crash, e oggi il caso "in eccesso" costa 12 ms di coda), oppure
   una B ridotta a un avviso ("lunghezza dell'MP3 incerta") quando FFmpeg e
   libsndfile non concordano di più di un frame, che costa una decodifica
-  in più per ogni MP3. Da decidere tu.
+  in più per ogni MP3.
+  SCELTA dell'utente 2026-12-03: **C**. Nessun codice; la voce è nella
+  tabella Troubleshooting del README (rifare il file o convertirlo in WAV).
 
 ## Da verificare sulla macchina vera
 
@@ -436,7 +442,7 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
    test e misure nella nota di D-b, branch non pubblicato.
 6. N5 Branch `fase4/stem-su-disco` (prototipo): stem scritti su disco per
    blocco invece che tenuti interi in RAM; misurare il picco del brano da
-   29 minuti (oggi 3,6 GB). Pushato, NON unito.
+   29 minuti (oggi 3,6 GB). Unito il 2026-12-03 su scelta dell'utente (0581071).
    FATTO 2026-12-02 (prototipo): 30511dd su `fase4/stem-su-disco`. Nei
    passaggi a blocchi gli stem si ricompongono in un file temporaneo
    mappato (np.memmap) invece che in RAM. Soak 29 minuti, stessa macchina,
@@ -467,13 +473,10 @@ principale (non versionato), altrimenti ~88 test FFmpeg vengono saltati.
 Con C: quasi pieno, lanciare le suite con `--basetemp` in una cartella da
 cancellare dopo (il disco virtuale di WSL cresce e non si restringe).
 
-Piano notturno fatto tranne il riepilogo (punto 7). Tocca all'utente:
-- D-a: unire `fase4/da-float32` (opzione A, CI #130 verde) o restare
-  all'avviso (B, già qui);
-- D-b: C (lasciare così) o B ridotta a un avviso; A è scartata (vedi D-b);
-- N5: unire `fase4/stem-su-disco` (CI #133 e #137 verdi; la guardia sullo spazio
-  è dopo, 45c0ae9) o tenerlo come prototipo;
-- E1: merge di questo branch in integrate/v3, solo col suo via.
+Scelte dell'utente del 2026-12-03: D-a = A (unito, 615abcd), D-b = C
+(documentato nel README), N5 unito (0581071). Suite dopo le unioni: win 1303 passed/4 skipped, legacy 1295/12.
+Resta solo E1: merge di questo branch in integrate/v3, solo col via
+dell'utente. Poi le prove sulla macchina vera (vedi sopra).
 CI del branch: ultima letta #146 su 9a3ec83, verde. Dipendenze dev
 approvate il 2026-12-02: una per volta col loro blocco (pyproject extra dev
 + THIRD_PARTY_NOTICES).
