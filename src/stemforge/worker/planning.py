@@ -85,9 +85,8 @@ def format_eta(seconds: float) -> str:
     """"~18 s", "~14 min", "~1 h 20 min": mai eufemismi (§8.2.1)."""
     if seconds < 90:
         return f"~{max(1, round(seconds))} s"
-    minutes = seconds / 60
+    minutes = round(seconds / 60)  # una volta sola: 119,6 min sono "~2 h 00", non "~1 h 60"
     if minutes < 90:
-        return f"~{round(minutes)} min"
-    hours = int(minutes // 60)
-    rest = round(minutes - hours * 60)
+        return f"~{minutes} min"
+    hours, rest = divmod(minutes, 60)
     return f"~{hours} h {rest:02d} min"

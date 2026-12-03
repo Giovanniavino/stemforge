@@ -312,6 +312,12 @@ CI #123 (2b51229) verde su tutti i job.
   7 mutanti provati (corrotto/decoder assente/non supportato, DRM dal testo
   invece che dal motivo, OGG dall'estensione invece che dal contenitore,
   OSError nel probe, sample rate 0), tutti uccisi dai test esistenti.
+  Leggendo worker/planning.py: BUG nella stima mostrata prima di separare,
+  format_eta arrotondava i minuti dopo aver tolto le ore, così 119,6 minuti
+  diventavano "~1 h 60 min". Test tests/unit/test_planning_eta.py (2 casi
+  su 8 fallivano prima), corretto arrotondando una volta sola come fa già
+  ui/progress_view.format_remaining. Suite: win 1298 passed/4 skipped,
+  legacy 1290/12.
 
 ## Instabilità trovate (anticipo di T8)
 
