@@ -16,7 +16,7 @@ Nessuna release è stata pubblicata e main non è stato toccato.
 reggono la batteria eseguita qui: test veloci, test lenti con Demucs vero,
 batteria `frozen` sull'exe, installer installato e disinstallato sul
 dev-box. Restano da fare: tutto quello che riguarda macOS e Linux, che qui
-non è stato eseguito (la CI del branch è verde, ultima letta #146, ma copre
+non è stato eseguito (la CI del branch è verde, ultima letta #149, ma copre
 solo i test veloci, non build, pacchetti e selftest di macOS e Linux); le
 prove a mano della checklist. Scelte dell'utente del 2026-12-03, già in
 questo branch: stem WAV in float 32 bit quando un picco supera 0 dBFS (FLAC

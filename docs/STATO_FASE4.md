@@ -477,6 +477,6 @@ Scelte dell'utente del 2026-12-03: D-a = A (unito, 615abcd), D-b = C
 (documentato nel README), N5 unito (0581071). Suite dopo le unioni: win 1303 passed/4 skipped, legacy 1295/12.
 Resta solo E1: merge di questo branch in integrate/v3, solo col via
 dell'utente. Poi le prove sulla macchina vera (vedi sopra).
-CI del branch: ultima letta #146 su 9a3ec83, verde. Dipendenze dev
+CI del branch: ultima letta #149 su eac4d67 (dopo le unioni), verde. Dipendenze dev
 approvate il 2026-12-02: una per volta col loro blocco (pyproject extra dev
 + THIRD_PARTY_NOTICES).
