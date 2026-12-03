@@ -512,3 +512,44 @@ jobs:
             gh release create "$TAG" --draft --verify-tag \
               --title "StemForge $VERSION" --notes-file packaging/release-notes.md release/*
           fi
+
+  prova:
+    name: Pre-release di prova in bozza
+    # solo i branch pacchetti/**: una bozza marcata pre-release con i pacchetti
+    # verdi; pubblicarla e' un click umano. Il Mac Intel resta fuori (scelta
+    # dell'utente del 2026-12-03), quindi non si aspetta tutta la matrice macos.
+    if: >-
+      always() && startsWith(github.ref, 'refs/heads/pacchetti/')
+      && needs.windows.result == 'success' && needs.verify-windows.result == 'success'
+      && needs.linux.result == 'success' && needs.verify-linux.result == 'success'
+    needs: [version, macos, windows, linux, verify-windows, verify-linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write  # creare la bozza e caricarne i file, niente altro
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: release
+          merge-multiple: true
+      - name: SHA256SUMS.txt
+        working-directory: release
+        run: |
+          # il DMG arm64 c'e' solo se il suo job ha passato selftest e batteria frozen
+          ls StemForge-*-macos-arm64.dmg StemForge-*-windows-x64-setup.exe StemForge-*-linux-x86_64.AppImage
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Bozza pre-release (mai pubblicata da qui)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          {
+            echo "**Versione di prova / test build** ($GITHUB_REF_NAME, ${GITHUB_SHA::7}): app non firmate; il pacchetto Mac Intel non c'e'."
+            echo
+            cat packaging/release-notes.md
+          } > notes.md
+          gh release create "prova-${GITHUB_SHA::7}" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "StemForge $VERSION (prova ${GITHUB_SHA::7})" --notes-file notes.md release/*

@@ -153,8 +153,17 @@ def test_release_permissions_are_minimal():
     for job_id, job in workflow["jobs"].items():
         perms = job.get("permissions")
         assert perms is not None, f"{job_id}: permessi non dichiarati"
-        expected = {"contents": "write"} if job_id == "publish" else {"contents": "read"}
+        expected = {"contents": "write"} if job_id in ("publish", "prova") else {"contents": "read"}
         assert perms == expected, f"{job_id}: {perms}"
+
+
+def test_test_builds_make_only_a_draft_prerelease():
+    prova = _workflow("release.yml")["jobs"]["prova"]
+    assert "startsWith(github.ref, 'refs/heads/pacchetti/')" in prova["if"]
+    assert "github.ref_type == 'tag'" not in prova["if"]
+    script = " ".join(s.get("run", "") for s in prova["steps"])
+    assert "--draft --prerelease" in script and "SHA256SUMS.txt" in script
+    assert "gh release edit" not in script and "--draft=false" not in script
 
 
 def test_release_is_a_draft_and_only_on_tags():
