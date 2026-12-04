@@ -29,6 +29,36 @@ def wi(monkeypatch: pytest.MonkeyPatch):
     return windows_integration
 
 
+def test_open_with_launches_with_real_windows(wi, monkeypatch, tmp_path):
+    # la CI imposta QT_QPA_PLATFORM=offscreen: con quello Qt non crea finestre Win32 (Release #8)
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    app = tmp_path / "app"
+    monkeypatch.setattr(wi, "_value", lambda *args: f'"{app}\\StemForge.exe" "%1"')
+    monkeypatch.setattr(wi, "data_dir", lambda: tmp_path / "dati")
+    monkeypatch.setattr(wi, "_check_main_window", lambda pid: None)
+    monkeypatch.setattr(wi.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(wi.subprocess, "run", lambda *args, **kwargs: None)
+    seen: dict = {}
+
+    class Alive:
+        pid, returncode = 1, None
+
+        def poll(self):
+            return None
+
+        def wait(self, timeout=None):
+            return 0
+
+    def popen(command, **kwargs):
+        seen.update(kwargs)
+        return Alive()
+
+    monkeypatch.setattr(wi.subprocess, "Popen", popen)
+    with pytest.raises(AssertionError, match="log non scritto"):
+        wi.check_open_with_launch(app, 0)
+    assert "QT_QPA_PLATFORM" not in seen["env"] and "PATH" in {k.upper() for k in seen["env"]}
+
+
 def test_error_dialog_is_not_the_main_window(wi):
     # il python.exe di un venv è un lanciatore: la finestra sarebbe del processo figlio
     proc = subprocess.Popen([sys._base_executable, "-I", "-c", _ERROR_BOX])

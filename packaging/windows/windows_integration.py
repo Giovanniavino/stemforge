@@ -285,7 +285,10 @@ def check_open_with_launch(app_dir: Path, alive_s: float) -> str:
     with tempfile.TemporaryDirectory(prefix="stemforge-openwith-") as tmp:
         song = Path(tmp) / "brano di prova àè.wav"
         _write_tone(song)
-        proc = subprocess.Popen(command.replace("%1", str(song)))
+        # come da Esplora risorse: senza il QT_QPA_PLATFORM=offscreen della CI, con cui
+        # Qt non crea finestre Win32 e la finestra principale non si trova (Release #8)
+        env = {k: v for k, v in os.environ.items() if k.upper() != "QT_QPA_PLATFORM"}
+        proc = subprocess.Popen(command.replace("%1", str(song)), env=env)
         try:
             time.sleep(alive_s)
             if proc.poll() is not None:
