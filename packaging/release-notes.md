@@ -14,7 +14,7 @@ computer: no account, no cloud, no telemetry.
 
 Not sure which Mac you have? Apple menu (the apple, top left) → **About This Mac**: "Chip Apple
 M…" is Apple Silicon, "Processor Intel…" is Intel. The Intel file also runs
-on Apple Silicon through Rosetta, but slower and without the GPU: take the
+on Apple Silicon through Rosetta, without the GPU: take the
 `arm64` one. Windows on ARM uses the x64 file through emulation.
 
 Only the Apple Silicon GPU is used, and only after it has proven to give
@@ -33,9 +33,8 @@ often.
   Intel DMG ([how](https://github.com/Giovanniavino/stemforge#install)).
 
 On first launch StemForge downloads the separation models (about 1 GB, once,
-from `dl.fbaipublicfiles.com`), checks the GPU on Apple Silicon and measures
-this computer's speed, so that every time estimate is calibrated on *your*
-machine. After that it works offline.
+from `dl.fbaipublicfiles.com`) and checks the GPU on Apple Silicon. After
+that it works offline.
 
 ## If the system says the developer can't be verified
 
@@ -88,7 +87,7 @@ computer: niente account, niente cloud, niente telemetria.
 
 Non sai che Mac hai? Menu Apple (la mela in alto a sinistra) → **Informazioni su questo Mac**: "Chip Apple
 M…" è Apple Silicon, "Processore Intel…" è Intel. Il file Intel gira anche
-sui Mac Apple Silicon tramite Rosetta, ma più lento e senza GPU: prendi
+sui Mac Apple Silicon tramite Rosetta, ma senza GPU: prendi
 quello `arm64`.
 
 ### Installazione
@@ -101,8 +100,8 @@ quello `arm64`.
   ([come](https://github.com/Giovanniavino/stemforge/blob/main/docs/it/installazione.md#mac-mini-e-mac-intel-vecchi-linstaller-zip)).
 
 Al primo avvio l'app scarica i modelli di separazione (~1 GB, una volta
-sola), controlla la GPU sui Mac Apple Silicon e misura la velocità del
-computer per stimare i tempi in modo onesto. Da lì in poi funziona offline.
+sola) e controlla la GPU sui Mac Apple Silicon. Da lì in poi funziona
+offline.
 
 ### Se il sistema avvisa che lo sviluppatore non è verificato
 

@@ -1,66 +1,57 @@
 <h1 align="center">StemForge</h1>
 
 <p align="center">
-  <em>Split a song into its tracks. Drag them into the project you already have open. Done.</em>
+  <em>Split a song into its tracks. Drag them into the project you already have open.</em>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-10.15%2B%20Intel%20%C2%B7%2011%2B%20Apple%20Silicon-black" alt="macOS">
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-blue" alt="Windows">
-  <img src="https://img.shields.io/badge/Linux-x64%20AppImage-orange" alt="Linux">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
+  <a href="#download"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="docs/it/README.md">Guida in italiano</a>
 </p>
-
-<p align="center"><a href="docs/it/README.md">Guida in italiano</a></p>
 
 ---
 
-Drop in a song, tick the instruments you want, hit **Separate**. Then drag
-the stems straight into the Ableton project — or any DAW — you already have
-open.
-
-No plugin to install, no new project to open, no import step. No account,
-no cloud: everything runs on your computer.
+Drop in a song, tick the instruments you want, press **Separate**, then
+drag the stems into Ableton, Logic, FL Studio, Reaper or any other DAW.
+No plugin, no import step, no account, no cloud: everything runs on your
+computer.
 
 ```
   song.mp3  ─→  pick your instruments  ─→  drag  ─→  your project
 ```
 
-**Contents** —
-[Which file to download](#which-file-to-download) ·
-[Requirements](#requirements) ·
-[Install](#install) ·
-[First launch](#first-launch) ·
-[Usage](#usage) ·
-[How long it takes](#how-long-it-takes) ·
-[The app won't open](#the-app-wont-open) ·
-[FAQ](#faq) ·
-[Troubleshooting](#troubleshooting) ·
-[Diagnostics](#export-diagnostics) ·
-[Support](#support-and-donations) ·
-[Development](#development)
+## Download
 
-## Which file to download
+<!-- shortcut: i link puntano alla pre-release di prova prova-b1d9cfd; da aggiornare a ogni nuova prova e alla prima release v1.0.0 -->
 
-Every release on the [Releases page](https://github.com/Giovanniavino/stemforge/releases)
-contains one file per kind of computer. Pick the row that matches yours:
+**Current build: [1.0.0 test build](https://github.com/Giovanniavino/stemforge/releases/tag/prova-b1d9cfd)** (pre-release, not signed yet: see [The app won't open](#the-app-wont-open)).
 
-| Your computer | Download | Acceleration |
-|---|---|---|
-| Mac with Apple chip (M1, M2, M3, M4…), macOS 14 Sonoma or later | `StemForge-<version>-macos-arm64.dmg` | Apple GPU, after a correctness check |
-| Mac with Intel processor, macOS 10.15 Catalina or later | `StemForge-<version>-macos-x86_64.dmg` | CPU only |
-| PC with Windows 10 (1809 or later) or Windows 11, 64-bit | `StemForge-<version>-windows-x64-setup.exe` | CPU only |
-| PC with Linux x64 (Ubuntu 20.04, Debian 11, Fedora 29 or later) | `StemForge-<version>-linux-x86_64.AppImage` | CPU only |
+| System | Download | Size | Runs on | Tested |
+|---|---|---|---|---|
+| **macOS** · Apple Silicon (M1–M4), macOS 14+ | [`StemForge-1.0.0-macos-arm64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-arm64.dmg) | 155 MB | Apple GPU after a correctness check, otherwise CPU | Automated only |
+| **macOS** · Intel, macOS 10.15+ | [`StemForge-1.0.0-macos-x86_64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-x86_64.dmg) | 238 MB | CPU only | Automated only |
+| **macOS** · old Intel Macs, alternative | [`StemForge-Installer.zip`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-Installer.zip) | 1.3 MB | CPU only | Real Mac, earlier versions (2012 Mac mini) |
+| **Windows** 10 / 11, 64-bit | [`StemForge-1.0.0-windows-x64-setup.exe`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-windows-x64-setup.exe) | 138 MB | CPU only | Real PC (Windows 11) + automated |
+| **Linux** x64 | [`StemForge-1.0.0-linux-x86_64.AppImage`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-linux-x86_64.AppImage) | 272 MB | CPU only | Automated only |
+| Checksums | [`SHA256SUMS.txt`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/SHA256SUMS.txt) | | | [how to check](#check-the-sha-256) |
 
-Not sure which Mac you have? Apple menu (the apple, top left) → **About This Mac**: "Chip Apple
-M…" means Apple Silicon, "Processor Intel…" means Intel. The Intel build
-also runs on Apple Silicon through Rosetta, but slower and without the GPU:
-take the `arm64` file.
+**What "Tested" means.** *Automated*: every package is built, installed and
+run on its own system by GitHub's machines, with a real separation, every
+audio format and the interface (on Windows also install, "Open with" and
+uninstall). *Real*: someone also used it by hand on that kind of computer.
+GitHub's Macs have no usable GPU, so the Apple GPU path has not been tried
+yet. Reports from real Macs and Linux PCs are very welcome:
+[open an issue](https://github.com/Giovanniavino/stemforge/issues/new/choose).
 
-Windows on ARM runs the x64 build through Windows' own emulation.
+Not sure which Mac you have? Apple menu → **About This Mac**: "Chip Apple
+M…" is Apple Silicon, "Processor Intel…" is Intel. The Intel build also
+runs on Apple Silicon through Rosetta, without the GPU: take the `arm64`
+file. Windows on ARM runs the x64 build through Windows' own emulation.
 
-Each release also contains `SHA256SUMS.txt`, to check that the file you
-downloaded is exactly the one published ([how](#check-the-sha-256)).
+All releases: [Releases page](https://github.com/Giovanniavino/stemforge/releases).
 
 ## Requirements
 
@@ -74,13 +65,10 @@ downloaded is exactly the one published ([how](#check-the-sha-256)).
 - **Disk:** about 1 GB for the separation models (downloaded once), plus
   room for your stems: a 24-bit stereo stem takes about 15 MB per minute of
   audio. StemForge checks the free space *before* it starts.
-- **Memory:** StemForge is designed to fit in a computer with 8 GB of RAM
-  (it loads one model at a time). If memory runs out, it tells you: close
-  other apps or pick the `Fast` preset.
+- **Memory:** 8 GB of RAM is enough (one model is loaded at a time). If
+  memory runs out, StemForge tells you: close other apps or pick the
+  `Fast` preset.
 - **Internet:** only once, on first launch, to download the models.
-
-Linux is a second-tier platform: it is built and tested automatically, but
-it gets less hands-on testing than macOS and Windows.
 
 ## Install
 
@@ -88,20 +76,19 @@ it gets less hands-on testing than macOS and Windows.
 The first time, macOS will warn you that the developer can't be verified:
 see [The app won't open](#the-app-wont-open).
 
-**Mac mini and other old Intel Macs (alternative)** — the
-`StemForge-Installer.zip` package builds the app directly on your Mac; it
-is the route that has run on a 2012 Mac mini for months, and it stays
-until the Intel DMG has been checked on that machine. Unzip it,
-double-click **"Installa StemForge.command"** and follow the Terminal
-(the scripts speak Italian). It needs an internet connection during
-installation: it downloads the official Python and the libraries, each
-verified by SHA-256. **"Aggiorna StemForge.command"** updates an
-installation made this way.
+**Old Intel Macs (alternative)** — `StemForge-Installer.zip` builds the
+app directly on your Mac; it is the route that has run on a 2012 Mac mini
+for months, and it stays until the Intel DMG has been checked on that
+machine. Unzip it, double-click **"Installa StemForge.command"** and
+follow the Terminal (the scripts speak Italian). It needs an internet
+connection during installation: it downloads the official Python and the
+libraries, each verified by SHA-256. **"Aggiorna StemForge.command"**
+updates an installation made this way.
 
 **Windows** — run `StemForge-<version>-windows-x64-setup.exe`. No
 administrator rights are needed (the installer offers "install for all
 users" if you want it). You get a Start menu entry, an optional desktop
-icon and an "Open with" entry for audio files — your default player is
+icon and an "Open with" entry for audio files; your default player is
 left alone.
 
 **Linux** — make the file executable and run it:
@@ -113,24 +100,16 @@ chmod +x StemForge-<version>-linux-x86_64.AppImage
 
 ## First launch
 
-The first launch does three things, each with its own progress bar — never
-a blank window:
+On first launch StemForge downloads the separation models (about 1 GB,
+once) from the official Demucs server, `dl.fbaipublicfiles.com`, with a
+progress bar. Every file is checked against a fixed SHA-256, so an
+interrupted download is detected and fetched again. After that it works
+offline.
 
-1. **Downloads the separation models** (about 1 GB, once) from the official
-   Demucs server, `dl.fbaipublicfiles.com`. Every file is checked against a
-   fixed SHA-256: a download interrupted halfway is detected and fetched
-   again. Without a connection the app tells you so: it needs the network
-   this one time, then it works offline forever.
-2. **Checks the GPU — Apple Silicon only.** Before StemForge trusts the
-   Apple GPU it separates the same short synthetic audio on the GPU and on
-   the CPU and compares the results. Only if they match is the GPU used;
-   otherwise StemForge stays on the CPU, which is slower but always correct.
-   If the GPU ever fails during a job, that pass is redone on the CPU with a
-   notice.
-3. **Calibrates:** *"Measuring this computer's speed to give you honest
-   estimates."* A short benchmark measures how fast your machine separates
-   audio. Every time estimate you will see comes from this measurement,
-   and it keeps improving with every song you separate.
+On Apple Silicon it also checks the GPU: it separates the same short
+sample on the GPU and on the CPU, and uses the GPU only if the results
+match. If the GPU ever fails during a job, that pass is redone on the CPU
+with a notice.
 
 ## Usage
 
@@ -169,30 +148,6 @@ The interface is in English and Italian (it follows your system; you can
 also pick it by hand, and the choice is kept), works
 fully from the keyboard (Enter = Separate, Esc = Cancel/Back,
 Cmd/Ctrl+O = choose file) and with VoiceOver / NVDA.
-
-## How long it takes
-
-There is no single number: separation runs on your CPU (or, on Apple
-Silicon, on a verified GPU), and machines differ enormously. What
-StemForge promises instead:
-
-- **Before you start, it tells you how long it will take on *your*
-  computer** — from the first-launch calibration, never from a number
-  measured on someone else's machine. The estimate is deliberately 15% on
-  the pessimistic side, and next to it you see how many passes will run
-  (e.g. *"~14 min · 4 passes"*).
-- **Time scales with what you ask for.** In `Balanced`, vocals alone take
-  about a quarter of the time of all four base stems; vocals + drums about
-  half. Asking for guitar or piano switches to a six-stem model that always
-  runs one full pass (between one and four times vocals alone). Drum and
-  vocal detail add short extra passes on top.
-- **`Best` costs more, on purpose**: roughly three times the full
-  `Balanced` separation. On an old Intel Mac that can mean more than an
-  hour for one song — the app says so up front, and `Balanced` is one
-  click away.
-
-Absolute times measured on the reference Intel Mac (CPU) will be published
-here once measured on that machine.
 
 ## The app won't open
 
@@ -288,10 +243,6 @@ this version. A GPU build of PyTorch weighs about 2.5 GB, more than the
 everyone without that GPU. AMD/Intel acceleration on Windows (DirectML)
 cannot run the models' core operation. Only the Apple Silicon GPU is used,
 and only after it has proven to give the same result as the CPU.
-
-**Why is it so slow on my old Mac?** Quality comes first: the default
-preset gives the best stems the models can produce. Choose `Balanced` or
-**Vocals only** when you are in a hurry.
 
 **What about long files?** Files over 15 minutes are processed in blocks
 that join seamlessly; files over 30 minutes are refused with an

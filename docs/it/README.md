@@ -29,8 +29,7 @@ importazioni. Niente account e niente cloud: tutto gira sul tuo computer.
 2. Installa e apri StemForge. La prima volta il sistema avvisa che lo
    sviluppatore non è verificato: è atteso, e
    [qui c'è come si supera](installazione.md#se-lapp-non-si-apre).
-3. Al primo avvio l'app scarica i modelli (circa 1 GB, una volta sola) e
-   misura la velocità del computer per darti stime oneste.
+3. Al primo avvio l'app scarica i modelli (circa 1 GB, una volta sola).
 4. Trascina un brano nella finestra, spunta gli strumenti, premi
    **Separa**.
 5. Seleziona gli stem e trascinali nell'arrangiamento: una traccia per
