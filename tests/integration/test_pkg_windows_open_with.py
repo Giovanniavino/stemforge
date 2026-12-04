@@ -59,6 +59,32 @@ def test_open_with_launches_with_real_windows(wi, monkeypatch, tmp_path):
     assert "QT_QPA_PLATFORM" not in seen["env"] and "PATH" in {k.upper() for k in seen["env"]}
 
 
+def test_models_are_measured_right_before_uninstall(wi, monkeypatch, tmp_path):
+    # aperta con "Apri con", l'app inizia a scaricare un modello: non e' colpa
+    # del disinstallatore (Release #9)
+    monkeypatch.syspath_prepend(str(ROOT / "packaging" / "ci"))
+    import verify_windows_installer as verifier
+
+    models = {"footprint": (4, 100)}
+
+    def open_with(app_dir, alive_s):
+        models["footprint"] = (5, 150)
+        return "aperta"
+
+    monkeypatch.setattr(wi, "default_associations", lambda: {})
+    monkeypatch.setattr(wi, "models_footprint", lambda: models["footprint"])
+    monkeypatch.setattr(wi, "check_open_with_launch", open_with)
+    monkeypatch.setattr(wi, "check_integration_removed", lambda: "pulito")
+    monkeypatch.setattr(wi, "tree_size", lambda path: 0)
+    monkeypatch.setattr(wi, "longest_path", lambda path: 0)
+    monkeypatch.setattr(verifier, "_install", lambda *args: tmp_path / "disinstallata")
+    monkeypatch.setattr(verifier, "_check_installed", lambda *args: [])
+    monkeypatch.setattr(verifier, "_uninstall", lambda: None)
+    args = verifier.argparse.Namespace(skip_selftest=True, skip_open_with=False)
+    result = verifier._run_case(tmp_path / "setup.exe", ("predefinita", None, False), tmp_path / "r.json", args)
+    assert result["ok"] and "aperta" in result["checks"]
+
+
 def test_error_dialog_is_not_the_main_window(wi):
     # il python.exe di un venv è un lanciatore: la finestra sarebbe del processo figlio
     proc = subprocess.Popen([sys._base_executable, "-I", "-c", _ERROR_BOX])

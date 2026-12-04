@@ -116,7 +116,7 @@ def _run_case(setup: Path, case: Case, report: Path, args: argparse.Namespace) -
     name, target, desktop = case
     print(f"\n=== {name}: {target or 'cartella predefinita'}", flush=True)
     associations = wi.default_associations()
-    data_before = wi.models_footprint()
+    data_before = None
     result: dict = {"case": name, "requested_dir": str(target) if target else None,
                     "desktop_icon": desktop, "ok": False}
     log = report.with_name(f"{report.stem}.{name}.install.log")
@@ -131,6 +131,9 @@ def _run_case(setup: Path, case: Case, report: Path, args: argparse.Namespace) -
         if not args.skip_open_with:
             result["checks"].append(wi.check_open_with_launch(app_dir, _OPEN_WITH_ALIVE_S))
     finally:
+        # subito prima: l'app aperta con "Apri con" puo' aver iniziato a scaricare un
+        # modello (Release #9), e qui conta solo cosa fa il disinstallatore
+        data_before = wi.models_footprint()
         _uninstall()
     result["checks"] += _check_removed(app_dir, associations, data_before)
     result["ok"] = result.get("selftest_ok", True)
