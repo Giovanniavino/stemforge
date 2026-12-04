@@ -85,6 +85,33 @@ def test_models_are_measured_right_before_uninstall(wi, monkeypatch, tmp_path):
     assert result["ok"] and "aperta" in result["checks"]
 
 
+def test_install_folders_use_long_names(wi, monkeypatch, tmp_path):
+    # sul runner TEMP e' C:\Users\RUNNER~1: i collegamenti puntano al nome lungo (Release #10)
+    import ctypes
+
+    monkeypatch.syspath_prepend(str(ROOT / "packaging" / "ci"))
+    import verify_windows_installer as verifier
+
+    scratch = tmp_path / "cartella-dal-nome-lungo"
+    scratch.mkdir()
+    buf = ctypes.create_unicode_buffer(1024)
+    ctypes.windll.kernel32.GetShortPathNameW(str(scratch), buf, 1024)
+    if "~" not in buf.value:
+        pytest.skip("nomi corti 8.3 spenti su questo disco")
+    targets = []
+    monkeypatch.setattr(verifier.tempfile, "mkdtemp", lambda prefix: buf.value)
+    monkeypatch.setattr(verifier.shutil, "rmtree", lambda path: None)
+    monkeypatch.setattr(wi, "installed_dir", lambda: None)
+    monkeypatch.setattr(wi, "virtualized_localappdata", lambda: None)
+    monkeypatch.setattr(verifier, "_run_case", lambda s, case, r, a: targets.append(case[1]) or {"ok": True})
+    monkeypatch.setattr(verifier, "_long_cases", lambda *args: [])
+    setup = tmp_path / "setup.exe"
+    setup.write_bytes(b"x")
+    monkeypatch.setattr(sys, "argv", ["v", str(setup), str(tmp_path / "r.json"), "--matrix"])
+    assert verifier.main() == 0
+    assert targets[1].is_relative_to(scratch) and "~" not in str(targets[1])
+
+
 def test_error_dialog_is_not_the_main_window(wi):
     # il python.exe di un venv è un lanciatore: la finestra sarebbe del processo figlio
     proc = subprocess.Popen([sys._base_executable, "-I", "-c", _ERROR_BOX])

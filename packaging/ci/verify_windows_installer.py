@@ -208,7 +208,8 @@ def main() -> int:
         print(f"StemForge è già installato in {wi.installed_dir()}: non lo tocco", file=sys.stderr)
         return 2
     report.parent.mkdir(parents=True, exist_ok=True)
-    scratch = Path(tempfile.mkdtemp(prefix="stemforge-install-"))
+    # resolve() espande i nomi corti 8.3 (RUNNER~1): i collegamenti hanno quelli lunghi (Release #10)
+    scratch = Path(tempfile.mkdtemp(prefix="stemforge-install-")).resolve()
     container = wi.virtualized_localappdata()
     if container:
         print(f"ATTENZIONE: %LOCALAPPDATA% è deviata in {container} (contenitore MSIX): anche "
