@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StemForge — free offline stem splitter for Mac, Windows and Linux</title>
+<meta name="description" content="Split a song into vocals, drums, bass, guitar, piano and more, then drag the stems straight into the DAW project you already have open. Free, open source, fully offline. No account, no upload.">
+<link rel="canonical" href="https://giovanniavino.github.io/stemforge/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StemForge — split a song, drag the stems into your project">
+<meta property="og:description" content="Free, offline stem separation for Mac, Windows and Linux. No account, no upload: everything runs on your computer.">
+<meta property="og:url" content="https://giovanniavino.github.io/stemforge/">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root {
+    --bg: #0e0f12; --panel: #17191e; --line: #2a2d35; --text: #e9eaee;
+    --muted: #9aa0ad; --accent: #ff7a45; --accent-ink: #1a0d06; --ok: #5bd18b; --wait: #e6c35c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #fbfaf8; --panel: #ffffff; --line: #e4e1dc; --text: #17181b;
+            --muted: #5d636e; --accent: #e2551b; --accent-ink: #ffffff; --ok: #1f8a4c; --wait: #9a7400; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 56px 24px 40px; }
+  header { text-align: center; margin-bottom: 48px; }
+  h1 { font-size: 44px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .tagline { font-size: 20px; color: var(--muted); margin: 0 0 32px; }
+  .flow { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 14px;
+          color: var(--muted); margin: 0 0 32px; }
+  .cta { display: inline-block; background: var(--accent); color: var(--accent-ink);
+         font-weight: 650; text-decoration: none; padding: 14px 28px; border-radius: 10px; }
+  .cta:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .cta-note { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  section { margin: 56px 0; }
+  h2 { font-size: 24px; margin: 0 0 16px; }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .point { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .point b { display: block; margin-bottom: 4px; }
+  .point span { color: var(--muted); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  tr.mine td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  td a { color: var(--text); font-weight: 600; }
+  .small { font-size: 13px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tag.ok { color: var(--ok); } .tag.wait { color: var(--wait); }
+  .note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  a { color: var(--accent); }
+  footer { border-top: 1px solid var(--line); margin-top: 64px; padding-top: 24px;
+           color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: var(--muted); }
+  @media (max-width: 640px) { h1 { font-size: 34px; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>StemForge</h1>
+    <p class="tagline">Split a song into its tracks. Drag them into the project you already have open.</p>
+    <p class="flow">song.mp3 &nbsp;→&nbsp; pick your instruments &nbsp;→&nbsp; drag &nbsp;→&nbsp; your project</p>
+    <a class="cta" id="cta" href="#download">Download — free</a>
+    <span class="cta-note" id="cta-note">Mac · Windows · Linux &nbsp;·&nbsp; open source (MIT)</span>
+  </header>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Why StemForge</h2>
+    <div class="points">
+      <div class="point"><b>Straight into your DAW</b><span>Ableton, Logic, FL Studio, Reaper, Cubase, Studio One, Bitwig: drag the stems into the open project. No import step.</span></div>
+      <div class="point"><b>Fully offline</b><span>No account, no upload, no telemetry. Your songs never leave your computer.</span></div>
+      <div class="point"><b>Runs on older Macs</b><span>Intel Macs from macOS 10.15 Catalina, down to a 2012 Mac mini.</span></div>
+      <div class="point"><b>Clean stems</b><span>Vocals, drums, bass, guitar, piano, other, instrumental. Same length and sample rate as your song, nothing clipped.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="download">
+    <h2 id="download">Download</h2>
+    <!-- shortcut: link fissi alla pre-release prova-b1d9cfd; da aggiornare a ogni nuova prova e alla v1.0.0 -->
+    <p>Current build: <a href="https://github.com/Giovanniavino/stemforge/releases/tag/prova-b1d9cfd">1.0.0 test build</a> (pre-release).</p>
+    <table>
+      <thead><tr><th>Your computer</th><th>File</th><th class="hide-sm">Size</th><th>Tested</th></tr></thead>
+      <tbody>
+        <tr data-os="mac-arm"><td>Mac with Apple chip (M1–M4)<br><span class="small">macOS 14 Sonoma or later</span></td>
+          <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-arm64.dmg">macOS Apple Silicon (.dmg)</a></td><td class="hide-sm">155 MB</td>
+          <td><span class="tag wait">Automated only</span></td></tr>
+        <tr data-os="mac-intel"><td>Mac with Intel processor<br><span class="small">macOS 10.15 Catalina or later</span></td>
+          <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-x86_64.dmg">macOS Intel (.dmg)</a></td><td class="hide-sm">238 MB</td>
+          <td><span class="tag wait">Automated only</span></td></tr>
+        <tr data-os="win"><td>Windows 10 (1809+) or 11, 64-bit</td>
+          <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-windows-x64-setup.exe">Windows installer (.exe)</a></td><td class="hide-sm">138 MB</td>
+          <td><span class="tag ok">Real PC + automated</span></td></tr>
+        <tr data-os="linux"><td>Linux x64<br><span class="small">glibc 2.28+ (Ubuntu 20.04, Debian 11, Fedora 29 and later)</span></td>
+          <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-linux-x86_64.AppImage">Linux (.AppImage)</a></td><td class="hide-sm">272 MB</td>
+          <td><span class="tag wait">Automated only</span></td></tr>
+      </tbody>
+    </table>
+    <p class="small"><b>Automated</b>: built, installed and run on its own system by GitHub's machines, with a real separation, every audio format and the interface.
+      <b>Real</b>: also used by hand on that kind of computer. Old Intel Macs can also use the
+      <a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-Installer.zip">installer zip</a>, which builds the app on the Mac itself.
+      Check your download against <a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/SHA256SUMS.txt">SHA256SUMS.txt</a>
+      (<a href="https://github.com/Giovanniavino/stemforge#check-the-sha-256">how</a>).</p>
+    <div class="note">
+      <b>The first time, your system will warn you.</b> StemForge is not signed with a paid Apple or Microsoft certificate yet.
+      On a Mac: Control-click the app → Open (on macOS 15 and later: System Settings → Privacy &amp; Security → Open Anyway).
+      On Windows: More info → Run anyway. <a href="https://github.com/Giovanniavino/stemforge#the-app-wont-open">Step by step</a>.
+    </div>
+    <p class="small">First launch downloads the separation models once (about 1 GB). After that StemForge works offline.</p>
+  </section>
+
+  <section aria-labelledby="support">
+    <h2 id="support">Support</h2>
+    <p>StemForge is free and will stay free. If it saves you time, the best help right now is to
+      <a href="https://github.com/Giovanniavino/stemforge">star it on GitHub</a> and to tell us how it ran on your computer:
+      <a href="https://github.com/Giovanniavino/stemforge/issues/new/choose">open an issue</a>, in English or Italian.</p>
+    <!-- Donazioni: quando GitHub Sponsors / Ko-fi sono attivi, aggiungere qui i pulsanti con i nomi utente veri. -->
+  </section>
+
+  <footer>
+    <span>StemForge · MIT license</span>
+    <a href="https://github.com/Giovanniavino/stemforge">Source code</a>
+    <a href="https://github.com/Giovanniavino/stemforge/blob/main/docs/it/README.md">Guida in italiano</a>
+    <a href="https://github.com/Giovanniavino/stemforge/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/Giovanniavino/stemforge/blob/main/THIRD_PARTY_NOTICES">Third-party licenses</a>
+    <span>Built on Demucs by Meta AI Research</span>
+  </footer>
+</main>
+<script>
+  // evidenzia la riga del sistema di chi visita; niente cookie, niente richieste
+  (async () => {
+    const ua = navigator.userAgent;
+    let os = /Windows/.test(ua) ? "win" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : /Mac OS X|Macintosh/.test(ua) ? "mac" : null;
+    if (os === "mac") {
+      let arm = null;
+      try {
+        const hints = await navigator.userAgentData?.getHighEntropyValues(["architecture"]);
+        if (hints?.architecture) arm = hints.architecture === "arm";
+      } catch (e) {}
+      os = arm === false ? "mac-intel" : "mac-arm";
+    }
+    const row = os && document.querySelector(`tr[data-os="${os}"]`);
+    if (!row) return;
+    row.classList.add("mine");
+    const link = row.querySelector("a");
+    const cta = document.getElementById("cta");
+    cta.href = link.href;
+    cta.textContent = "Download for " + link.textContent.replace(/ \(.*\)$/, "");
+    document.getElementById("cta-note").innerHTML =
+      (os === "mac-arm" ? "Intel Mac? " : "Other systems: ") + '<a href="#download">all downloads</a>';
+  })();
+</script>
+</body>
+</html>
