@@ -35,7 +35,7 @@
   .cta-note { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
   section { margin: 56px 0; }
   h2 { font-size: 24px; margin: 0 0 16px; }
-  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
   .point { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
   .point b { display: block; margin-bottom: 4px; }
   .point span { color: var(--muted); font-size: 15px; }
@@ -82,16 +82,16 @@
     <table>
       <thead><tr><th>Your computer</th><th>File</th><th class="hide-sm">Size</th><th>Tested</th></tr></thead>
       <tbody>
-        <tr data-os="mac-arm"><td>Mac with Apple chip (M1–M4)<br><span class="small">macOS 14 Sonoma or later</span></td>
+        <tr data-os="mac-arm" data-label="Mac (Apple chip)"><td>Mac with Apple chip (M1–M4)<br><span class="small">macOS 14 Sonoma or later</span></td>
           <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-arm64.dmg">macOS Apple Silicon (.dmg)</a></td><td class="hide-sm">155 MB</td>
           <td><span class="tag wait">Automated only</span></td></tr>
-        <tr data-os="mac-intel"><td>Mac with Intel processor<br><span class="small">macOS 10.15 Catalina or later</span></td>
+        <tr data-os="mac-intel" data-label="Mac (Intel)"><td>Mac with Intel processor<br><span class="small">macOS 10.15 Catalina or later</span></td>
           <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-x86_64.dmg">macOS Intel (.dmg)</a></td><td class="hide-sm">238 MB</td>
           <td><span class="tag wait">Automated only</span></td></tr>
-        <tr data-os="win"><td>Windows 10 (1809+) or 11, 64-bit</td>
+        <tr data-os="win" data-label="Windows"><td>Windows 10 (1809+) or 11, 64-bit</td>
           <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-windows-x64-setup.exe">Windows installer (.exe)</a></td><td class="hide-sm">138 MB</td>
           <td><span class="tag ok">Real PC + automated</span></td></tr>
-        <tr data-os="linux"><td>Linux x64<br><span class="small">glibc 2.28+ (Ubuntu 20.04, Debian 11, Fedora 29 and later)</span></td>
+        <tr data-os="linux" data-label="Linux"><td>Linux x64<br><span class="small">glibc 2.28+ (Ubuntu 20.04, Debian 11, Fedora 29 and later)</span></td>
           <td><a href="https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-linux-x86_64.AppImage">Linux (.AppImage)</a></td><td class="hide-sm">272 MB</td>
           <td><span class="tag wait">Automated only</span></td></tr>
       </tbody>
@@ -145,7 +145,7 @@
     const link = row.querySelector("a");
     const cta = document.getElementById("cta");
     cta.href = link.href;
-    cta.textContent = "Download for " + link.textContent.replace(/ \(.*\)$/, "");
+    cta.textContent = "Download for " + row.dataset.label;
     document.getElementById("cta-note").innerHTML =
       (os === "mac-arm" ? "Intel Mac? " : "Other systems: ") + '<a href="#download">all downloads</a>';
   })();
