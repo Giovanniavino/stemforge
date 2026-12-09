@@ -112,11 +112,6 @@ sa eseguire l'operazione centrale dei modelli. Si usa solo la GPU dei Mac
 Apple Silicon, e solo dopo che ha dimostrato di dare lo stesso risultato
 della CPU.
 
-**Perché è così lento sul mio Mac vecchio?** Perché la qualità viene
-prima: la qualità predefinita dà gli stem migliori che i modelli sanno
-produrre. Quando hai fretta usa **Bilanciata** o **Solo voce**: la stima ti
-fa vedere subito quanto risparmi.
-
 **Posso usare il computer mentre separa?** Sì. StemForge lavora in un
 processo separato e l'interfaccia resta reattiva; il lavoro sarà solo un
 po' più lento.

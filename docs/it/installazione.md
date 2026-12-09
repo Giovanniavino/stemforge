@@ -18,7 +18,7 @@ file per ogni tipo di computer. Scegli la riga che corrisponde al tuo:
 **Non sai che Mac hai?** Menu Apple (la mela in alto a sinistra) → **Informazioni su questo Mac**: se vedi
 "Chip Apple M…" è Apple Silicon, se vedi "Processore Intel…" è Intel. La
 versione Intel funziona anche sui Mac Apple Silicon tramite Rosetta, ma
-più lenta e senza GPU: su un Mac Apple scegli il file `arm64`.
+senza GPU: su un Mac Apple scegli il file `arm64`.
 
 **Windows su processore ARM** (alcuni portatili Surface e Snapdragon): usa
 il file x64, che Windows esegue in emulazione.
@@ -122,10 +122,7 @@ una finestra vuota che sembra bloccata:
    coincidono; altrimenti si resta sulla CPU, più lenta ma sempre esatta.
    Se durante un lavoro la GPU fallisce, quella passata si rifà sulla CPU e
    l'app ti avvisa.
-3. **Calibra:** *"Misuro la velocità di questo computer per darti stime
-   oneste."* Un breve test misura quanto è veloce il tuo computer a
-   separare. Tutte le stime di tempo che vedrai vengono da qui, e
-   migliorano con ogni brano che separi.
+3. **Prepara le stime di tempo** con un breve test, una volta sola.
 
 Poi si apre la finestra principale: vai a [Uso](uso.md).
 

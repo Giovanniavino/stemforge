@@ -468,6 +468,20 @@ alla volta, ognuno col suo test che fallisce prima, suite intere e push:
 7. Alla fine: RELEASE_READINESS e riepilogo per l'utente (cosa c'è su
    ciascun branch, numeri, cosa scegliere).
 
+## Prima pre-release di prova (2026-12-04)
+
+release.yml gira anche sui branch `pacchetti/**` e lascia una bozza di
+pre-release; pubblicarla resta un click umano. Undici giri per arrivare al verde,
+ognuno con un difetto vero e il suo test: minimo macOS (libomp/numpy a 14 →
+arm64 da macOS 14; sox di torchaudio a 12 → escluso dal bundle Intel, libc++
+tenuta per libtorchaudio.so), `CON.wav` che su Windows Server 2022 è la console
+(caso saltato lì), "Apri con" senza `QT_QPA_PLATFORM=offscreen`, impronta dei
+modelli misurata subito prima della disinstallazione, cartella di prova con i
+nomi lunghi al posto dei corti 8.3 del runner. Release #11 verde su b1d9cfd,
+pubblicata col via dell'utente come `prova-b1d9cfd`. README e documentazione per
+l'utente portati su main (979ff9c, solo documentazione); sito su GitHub Pages
+dal branch `gh-pages`.
+
 ## Prossimo passo
 
 Prima delle suite, nel worktree: copiare packaging/ffmpeg/out dalla cartella

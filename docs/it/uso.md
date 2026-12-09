@@ -53,12 +53,8 @@ In basso, sempre visibile, c'è la stima: per esempio *"~14 min · 4
 passate"*. Si aggiorna a ogni spunta e **scende quando togli qualcosa**:
 chiedere meno costa meno.
 
-La stima viene dalla calibrazione fatta al primo avvio sul **tuo**
-computer, non da numeri misurati su un'altra macchina, e migliora con ogni
-brano che separi. È volutamente pessimista del 15%: finire prima del
-previsto è un piacere, dopo è un difetto. Con la qualità Massima su un Mac
-vecchio la stima può dire "più di un'ora": è la verità, e la Bilanciata è
-a un click.
+La stima migliora con ogni brano che separi ed è volutamente pessimista
+del 15%: finire prima del previsto è un piacere, dopo è un difetto.
 
 Premi **Separa** (o **Invio**).
 
@@ -125,10 +121,8 @@ Musica/StemForge/Nome del brano/
 
 ## Quanto ci vuole
 
-Non esiste un numero valido per tutti: la separazione gira sulla CPU (o,
-sui Mac Apple Silicon, sulla GPU verificata) e i computer sono molto
-diversi fra loro. Per questo StemForge ti dà la stima calibrata sul tuo.
-Le proporzioni invece valgono ovunque:
+Prima di partire StemForge ti mostra la stima. Le proporzioni fra le
+scelte valgono ovunque:
 
 - in **Bilanciata**, la sola voce costa circa **un quarto** dei quattro
   stem base; voce e batteria circa **la metà**;
@@ -136,8 +130,7 @@ Le proporzioni invece valgono ovunque:
   sempre una passata intera: costa fra una e quattro volte la sola voce;
 - i dettagli di batteria e voce aggiungono passate corte;
 - la **Massima** costa circa **tre volte** la separazione completa in
-  Bilanciata. Su un Mac Intel di qualche anno fa può voler dire più di
-  un'ora per un brano: è il prezzo dichiarato della qualità massima.
+  Bilanciata: è il prezzo dichiarato della qualità massima.
 
 ## Casi particolari
 
