@@ -9,7 +9,8 @@
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
   <a href="#faq">FAQ</a> ·
-  <a href="docs/it/README.md">Guida in italiano</a>
+  <a href="docs/it/README.md">Guida in italiano</a> ·
+  <a href="https://giovanniavino.github.io/stemforge/">Website</a>
 </p>
 
 ---
@@ -103,8 +104,8 @@ chmod +x StemForge-<version>-linux-x86_64.AppImage
 On first launch StemForge downloads the separation models (about 1 GB,
 once) from the official Demucs server, `dl.fbaipublicfiles.com`, with a
 progress bar. Every file is checked against a fixed SHA-256, so an
-interrupted download is detected and fetched again. After that it works
-offline.
+interrupted download is detected and fetched again. It also runs a short
+one-time test for its time estimates. After that it works offline.
 
 On Apple Silicon it also checks the GPU: it separates the same short
 sample on the GPU and on the CPU, and uses the GPU only if the results
@@ -330,9 +331,9 @@ if they are missing).
   [non-goals](BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
   first: StemForge separates and delivers stems, and nothing else.
 - **Privacy:** StemForge collects nothing — see [PRIVACY.md](PRIVACY.md).
-- **Donations:** StemForge is free and will stay free. Donation links are
-  not set up yet; when they are, they will appear here and as the
-  **Sponsor** button of the repository.
+- **Donations:** StemForge is free and will stay free. Donations through
+  GitHub Sponsors are coming; until then, the best help is a star on the
+  repository and a report of how it ran on your computer.
 
 ## Development
 
