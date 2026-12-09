@@ -31,7 +31,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 from stemforge.ui import conventions, drop_zone, theme
 
 _MAX_CHAIN = 60  # più controlli di così vuol dire un giro di Tab senza fine
-SCREEN_CONTROLS = {"drop": 3, "picker": 23, "progress": 1, "result": 4}
+SCREEN_CONTROLS = {"drop": 4, "picker": 23, "progress": 1, "result": 4}
 
 
 @pytest.fixture()

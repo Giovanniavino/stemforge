@@ -1,12 +1,14 @@
-"""Piede della schermata iniziale: lingua e diagnostica (§8.6, §9.9).
+"""Piede della schermata iniziale: lingua, sostegno e diagnostica (§8.6, §9.9).
 
-Due controlli discreti, nessun menu di preferenze (§8): la lingua si
-sceglie qui e resta (QSettings), la diagnostica si esporta qui.
+Controlli discreti, nessun menu di preferenze (§8): la lingua si
+sceglie qui e resta (QSettings), la diagnostica si esporta qui, il link
+per le donazioni (decisione 1 della spec) apre il sito nel browser.
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -24,6 +26,8 @@ translate = QCoreApplication.translate
 # i nomi delle lingue si scrivono nella lingua stessa: chi non capisce
 # l'interfaccia deve riconoscere la propria
 _LANGUAGE_NAMES = (("it", "Italiano"), ("en", "English"))
+# solo su clic dell'utente, nel suo browser: l'app non apre connessioni
+SUPPORT_URL = "https://giovanniavino.github.io/stemforge/#support"
 
 
 class HomeFooter(QWidget):
@@ -41,11 +45,14 @@ class HomeFooter(QWidget):
         for code, label in _LANGUAGE_NAMES:
             self.language.addItem(label, userData=code)
         self._select_stored_language()
+        self.support = QPushButton()
+        self.support.setObjectName("quiet")
         self.diagnostics = QPushButton()
         self.diagnostics.setObjectName("quiet")
         row.addWidget(self._language_label)
         row.addWidget(self.language)
         row.addStretch(1)
+        row.addWidget(self.support)
         row.addWidget(self.diagnostics)
         layout.addLayout(row)
 
@@ -56,11 +63,13 @@ class HomeFooter(QWidget):
         layout.addWidget(self.status)
 
         self.language.currentIndexChanged.connect(self._on_language)
+        self.support.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(SUPPORT_URL)))
         self.diagnostics.clicked.connect(lambda: self.exporter.export(self))
         self.exporter.busy.connect(self._on_busy)
         self.exporter.succeeded.connect(self._on_exported)
         self.exporter.failed.connect(self._show_status)
-        self.setTabOrder(self.language, self.diagnostics)
+        self.setTabOrder(self.language, self.support)
+        self.setTabOrder(self.support, self.diagnostics)
         self._retranslate()
 
     def _select_stored_language(self) -> None:
@@ -102,6 +111,12 @@ class HomeFooter(QWidget):
             self.language,
             translate("HomeFooter", "Interface language"),
             translate("HomeFooter", "The choice is remembered for the next launches."),
+        )
+        self.support.setText(translate("HomeFooter", "Support StemForge"))
+        a11y.name(
+            self.support,
+            translate("HomeFooter", "Support StemForge"),
+            translate("HomeFooter", "Opens the StemForge website in your browser. The app sends nothing."),
         )
         self.diagnostics.setText(translate("HomeFooter", "Export diagnostics…"))
         a11y.name(

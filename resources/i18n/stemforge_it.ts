@@ -112,6 +112,14 @@
         <source>Saves a zip with the log and the system details in a folder you choose. Nothing is sent.</source>
         <translation>Salva uno zip con il log e i dati del sistema nella cartella che scegli. Non viene inviato nulla.</translation>
     </message>
+    <message>
+        <source>Support StemForge</source>
+        <translation>Sostieni StemForge</translation>
+    </message>
+    <message>
+        <source>Opens the StemForge website in your browser. The app sends nothing.</source>
+        <translation>Apre il sito di StemForge nel browser. L&apos;app non invia niente.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
