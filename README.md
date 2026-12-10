@@ -340,7 +340,7 @@ if they are missing).
 - **Privacy:** StemForge collects nothing — see [PRIVACY.md](PRIVACY.md).
 - **Donations:** StemForge is free and will stay free. Donations through
   GitHub Sponsors are coming; until then, the best help is a star on the
-  repository and a report of how it ran on your computer.
+  repository and a [report of how it ran on your computer](https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer).
 
 ## Development
 

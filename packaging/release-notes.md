@@ -68,8 +68,8 @@ Not covered by automatic tests, checked by hand:
 Every component bundled in the packages and its license:
 [THIRD_PARTY_NOTICES](https://github.com/Giovanniavino/stemforge/blob/main/THIRD_PARTY_NOTICES).
 
-StemForge is free. If it saves you time, star the repository, tell us how it
-ran on your computer, or [support it](https://giovanniavino.github.io/stemforge/#support).
+StemForge is free. If it saves you time, star the repository, [tell us how it
+ran on your computer](https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer), or [support it](https://giovanniavino.github.io/stemforge/#support).
 
 ---
 
@@ -123,5 +123,5 @@ Serve solo la prima volta. Guida passo passo:
 [Se l'app non si apre](https://github.com/Giovanniavino/stemforge/blob/main/docs/it/installazione.md#se-lapp-non-si-apre).
 
 StemForge è gratuito. Se ti fa risparmiare tempo, metti una stella al
-repository, raccontaci come è andato sul tuo computer, oppure
+repository, [raccontaci come è andato sul tuo computer](https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer), oppure
 [sostienilo](https://giovanniavino.github.io/stemforge/#support).

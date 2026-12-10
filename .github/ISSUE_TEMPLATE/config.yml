@@ -6,3 +6,6 @@ contact_links:
   - name: Guida utente (italiano)
     url: https://github.com/Giovanniavino/stemforge/blob/main/docs/it/README.md
     about: Installazione, uso, problemi e domande frequenti.
+  - name: How it ran on my computer / Come è andata
+    url: https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer
+    about: Share your system and how the separation went (not a bug). Racconta come è andata.
