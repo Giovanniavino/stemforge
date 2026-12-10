@@ -133,5 +133,6 @@ anche la versione originale, `vocals_wet`.)
 ## Sostenere il progetto
 
 StemForge è gratuito e lo resterà. Se ti fa risparmiare tempo puoi
-offrirgli un caffè su [Ko-fi](https://ko-fi.com/giovanniavino): lo trovi
+sostenerlo su [GitHub Sponsors](https://github.com/sponsors/Giovanniavino)
+o offrirgli un caffè su [Ko-fi](https://ko-fi.com/giovanniavino): li trovi
 anche nel pulsante **Sponsor** della pagina GitHub del progetto.
