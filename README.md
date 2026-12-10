@@ -35,7 +35,7 @@ computer.
 
 <!-- shortcut: i link puntano alla pre-release di prova prova-69a3a4a; da aggiornare a ogni nuova prova e alla prima release v1.0.0 -->
 
-**Current build: [1.0.0 test build](https://github.com/Giovanniavino/stemforge/releases/tag/prova-69a3a4a)** (pre-release, not signed yet: see [The app won't open](#the-app-wont-open)).
+**Current build: [1.0.0 test build](https://github.com/Giovanniavino/stemforge/releases/tag/prova-69a3a4a)** (pre-release, not signed yet: see [The app won't open](#the-app-wont-open)) · [What's new](CHANGELOG.md).
 
 | System | Download | Size | Runs on | Tested |
 |---|---|---|---|---|
