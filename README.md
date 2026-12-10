@@ -20,9 +20,16 @@ drag the stems into Ableton, Logic, FL Studio, Reaper or any other DAW.
 No plugin, no import step, no account, no cloud: everything runs on your
 computer.
 
-```
-  song.mp3  ─→  pick your instruments  ─→  drag  ─→  your project
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
+  <img src="docs/images/home-light.png" width="420" alt="StemForge start screen: drag a song here or choose a file">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/picker-dark.png">
+  <img src="docs/images/picker-light.png" width="420" alt="Choosing the instruments: vocals, drums, bass, other, guitar, piano">
+</picture>
+</p>
 
 ## Download
 
