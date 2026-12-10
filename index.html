@@ -38,6 +38,9 @@
          font-weight: 650; text-decoration: none; padding: 14px 28px; border-radius: 10px; }
   .cta:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .cta-note { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .shot { margin: 0 0 8px; text-align: center; }
+  .shot img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px;
+              box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   section { margin: 56px 0; }
   h2 { font-size: 24px; margin: 0 0 16px; }
   .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
@@ -69,6 +72,13 @@
     <a class="cta" id="cta" href="#download">Download — free</a>
     <span class="cta-note" id="cta-note">Mac · Windows · Linux &nbsp;·&nbsp; open source (MIT)</span>
   </header>
+
+  <figure class="shot">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="img/picker-dark.png">
+      <img src="img/picker-light.png" width="880" height="470" alt="StemForge: tick the instruments you want, then press Separate">
+    </picture>
+  </figure>
 
   <section aria-labelledby="why">
     <h2 id="why">Why StemForge</h2>
