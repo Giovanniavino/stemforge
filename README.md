@@ -26,18 +26,18 @@ computer.
 
 ## Download
 
-<!-- shortcut: i link puntano alla pre-release di prova prova-b1d9cfd; da aggiornare a ogni nuova prova e alla prima release v1.0.0 -->
+<!-- shortcut: i link puntano alla pre-release di prova prova-69a3a4a; da aggiornare a ogni nuova prova e alla prima release v1.0.0 -->
 
-**Current build: [1.0.0 test build](https://github.com/Giovanniavino/stemforge/releases/tag/prova-b1d9cfd)** (pre-release, not signed yet: see [The app won't open](#the-app-wont-open)).
+**Current build: [1.0.0 test build](https://github.com/Giovanniavino/stemforge/releases/tag/prova-69a3a4a)** (pre-release, not signed yet: see [The app won't open](#the-app-wont-open)).
 
 | System | Download | Size | Runs on | Tested |
 |---|---|---|---|---|
-| **macOS** · Apple Silicon (M1–M4), macOS 14+ | [`StemForge-1.0.0-macos-arm64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-arm64.dmg) | 155 MB | Apple GPU after a correctness check, otherwise CPU | Automated only |
-| **macOS** · Intel, macOS 10.15+ | [`StemForge-1.0.0-macos-x86_64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-macos-x86_64.dmg) | 238 MB | CPU only | Automated only |
-| **macOS** · old Intel Macs, alternative | [`StemForge-Installer.zip`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-Installer.zip) | 1.3 MB | CPU only | Real Mac, earlier versions (2012 Mac mini) |
-| **Windows** 10 / 11, 64-bit | [`StemForge-1.0.0-windows-x64-setup.exe`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-windows-x64-setup.exe) | 138 MB | CPU only | Real PC (Windows 11) + automated |
-| **Linux** x64 | [`StemForge-1.0.0-linux-x86_64.AppImage`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/StemForge-1.0.0-linux-x86_64.AppImage) | 272 MB | CPU only | Automated only |
-| Checksums | [`SHA256SUMS.txt`](https://github.com/Giovanniavino/stemforge/releases/download/prova-b1d9cfd/SHA256SUMS.txt) | | | [how to check](#check-the-sha-256) |
+| **macOS** · Apple Silicon (M1–M4), macOS 14+ | [`StemForge-1.0.0-macos-arm64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/StemForge-1.0.0-macos-arm64.dmg) | 155 MB | Apple GPU after a correctness check, otherwise CPU | Automated only |
+| **macOS** · Intel, macOS 10.15+ | [`StemForge-1.0.0-macos-x86_64.dmg`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/StemForge-1.0.0-macos-x86_64.dmg) | 238 MB | CPU only | Automated only |
+| **macOS** · old Intel Macs, alternative | [`StemForge-Installer.zip`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/StemForge-Installer.zip) | 1.3 MB | CPU only | Real Mac, earlier versions (2012 Mac mini) |
+| **Windows** 10 / 11, 64-bit | [`StemForge-1.0.0-windows-x64-setup.exe`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/StemForge-1.0.0-windows-x64-setup.exe) | 138 MB | CPU only | Real PC (Windows 11) + automated |
+| **Linux** x64 | [`StemForge-1.0.0-linux-x86_64.AppImage`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/StemForge-1.0.0-linux-x86_64.AppImage) | 272 MB | CPU only | Automated only |
+| Checksums | [`SHA256SUMS.txt`](https://github.com/Giovanniavino/stemforge/releases/download/prova-69a3a4a/SHA256SUMS.txt) | | | [how to check](#check-the-sha-256) |
 
 **What "Tested" means.** *Automated*: every package is built, installed and
 run on its own system by GitHub's machines, with a real separation, every
