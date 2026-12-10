@@ -353,7 +353,7 @@ Da creare esattamente così. I conteggi righe sono tetti, non obiettivi.
 
 ```
 stemforge/
-├── BUILD_SPEC.md                  questo file
+├── docs/dev/BUILD_SPEC.md         questo file (note interne in docs/dev/)
 ├── README.md                      uso, 1 pagina
 ├── pyproject.toml                 pin per profilo come condizioni (§2.2)
 ├── requirements-macos-x86_64.lock legacy-intel (congelato)
@@ -1447,7 +1447,7 @@ regole servono a impedire che risucceda.
 12. **Ottimizzare solo misurando** (§6): profilo prima, guadagno ≥ 5% su
     mediana di 5 ripetizioni con `device=cpu`, risultato identico (bit
     per bit fuori dall'inferenza, < −90 dBFS dentro). Ogni tentativo,
-    accettato o scartato, va in `docs/OPTIMIZATION_LOG.md`.
+    accettato o scartato, va in `docs/dev/OPTIMIZATION_LOG.md`.
 
 ---
 
@@ -1549,7 +1549,7 @@ I quattro profili di §2, i pacchetti di §9, l'interfaccia di §8.6.
 > §7.2.1. Il profilo `legacy-intel` produce un lock identico nei pin a
 > quello in uso sul campo. Lo stato di ogni criterio — verificato
 > eseguendo, solo staticamente, o da provare a mano e da chi — sta in
-> `docs/RELEASE_READINESS.md`.
+> `docs/dev/RELEASE_READINESS.md`.
 
 ---
 

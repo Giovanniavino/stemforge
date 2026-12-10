@@ -1,6 +1,6 @@
 """Reattività dell'interfaccia: il thread principale non si blocca.
 
-docs/optimization/O4.md. La strumentazione vive qui, non nel codice di
+docs/dev/optimization/O4.md. La strumentazione vive qui, non nel codice di
 produzione: una sentinella QTimer registra ogni buco oltre 50 ms mentre
 si fa quello che fa l'utente (drop, scelta, job, risultato).
 """

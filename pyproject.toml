@@ -76,7 +76,7 @@ src = ["src"]
 line-length = 120
 
 [tool.ruff.lint]
-# Regole che il codice rispetta (docs/optimization/O5.md). Ignorate:
+# Regole che il codice rispetta (docs/dev/optimization/O5.md). Ignorate:
 # E501 (le stringhe di translate() restano su una riga per lupdate),
 # SIM105 (except esplicito col perche' accanto, §11 regola 5), SIM112
 # (le variabili d'ambiente di Windows si scrivono come le scrive Windows).

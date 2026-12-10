@@ -79,7 +79,7 @@ mancano).
   allega il file della diagnostica: senza, capire un problema è quasi
   impossibile. Puoi scrivere in italiano.
 - **Richieste di funzioni:** prima leggi cosa StemForge **non** farà mai
-  (sezione "Non-obiettivi" della [specifica](../../BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)):
+  (sezione "Non-obiettivi" della [specifica](../dev/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)):
   niente plugin, niente slicing o kit, niente effetti, niente cloud.
 
 ## Domande frequenti

@@ -72,4 +72,4 @@ non stringa, copie intere nella scrittura degli stem (−1,3 GB su 29
 minuti), worker appeso con una cartella di uscita che è un file
 (regressione di T4d, vista solo contro il pacchetto).
 
-Rischi residui e decisioni aperte: docs/TEST_REPORT.md e docs/STATO_FASE4.md.
+Rischi residui e decisioni aperte: docs/dev/TEST_REPORT.md e docs/dev/STATO_FASE4.md.

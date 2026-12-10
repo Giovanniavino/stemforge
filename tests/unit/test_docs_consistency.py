@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "BUILD_SPEC.md"
+SPEC = ROOT / "docs" / "dev" / "BUILD_SPEC.md"
 
 # i documenti che l'utente legge per scegliere e installare il pacchetto
 INSTALL_DOCS = ("README.md", "docs/it/installazione.md", "packaging/release-notes.md")
@@ -87,7 +87,7 @@ def gpu_speed_claims(text: str) -> list[str]:
 
 
 def test_spec_matrix_is_parsed():
-    minimums = spec_minimum_systems(_read("BUILD_SPEC.md"))
+    minimums = spec_minimum_systems(_read("docs/dev/BUILD_SPEC.md"))
     assert set(minimums) == set(PROFILES)
     assert "10.15" in version_numbers(minimums["legacy-intel"])
     assert "2.28" in version_numbers(minimums["linux-x64"])
@@ -100,7 +100,7 @@ def test_minimum_check_wants_the_system_name():
 
 
 def test_install_docs_state_every_minimum_of_the_spec():
-    minimums = spec_minimum_systems(_read("BUILD_SPEC.md"))
+    minimums = spec_minimum_systems(_read("docs/dev/BUILD_SPEC.md"))
     missing = [
         f"{doc}: {profile} {number}"
         for doc in INSTALL_DOCS
@@ -175,8 +175,8 @@ def test_bug_template_asks_for_profile_and_diagnostics():
 
 def test_feature_template_points_to_the_non_goals():
     text = _read(".github/ISSUE_TEMPLATE/feature_request.yml")
-    assert "BUILD_SPEC.md#non-obiettivi" in text
-    assert "## 0. Cos'è e cosa non è" in _read("BUILD_SPEC.md")
+    assert "docs/dev/BUILD_SPEC.md#non-obiettivi" in text
+    assert "## 0. Cos'è e cosa non è" in _read("docs/dev/BUILD_SPEC.md")
 
 
 def placeholder_funding_entries(text: str) -> dict[str, object]:
@@ -224,7 +224,7 @@ def test_phase0_decisions_are_reflected():
     assert "italiano e in inglese" in _read("docs/it/uso.md")
     # #6 esportazione di kit fuori: la richiesta di funzione la rifiuta
     assert "drum kits" in _read(".github/ISSUE_TEMPLATE/feature_request.yml")
-    assert "esportazione di kit" in _read("BUILD_SPEC.md").lower()
+    assert "esportazione di kit" in _read("docs/dev/BUILD_SPEC.md").lower()
 
 
 def test_funding_check_can_fail():
