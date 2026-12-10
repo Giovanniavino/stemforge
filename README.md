@@ -328,7 +328,7 @@ if they are missing).
 - **Bugs and questions:** [GitHub Issues](https://github.com/Giovanniavino/stemforge/issues/new/choose),
   in English or Italian. Please attach the [diagnostics file](#export-diagnostics).
 - **Feature requests:** welcome, but read the
-  [non-goals](BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
+  [non-goals](docs/dev/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
   first: StemForge separates and delivers stems, and nothing else.
 - **Privacy:** StemForge collects nothing — see [PRIVACY.md](PRIVACY.md).
 - **Donations:** StemForge is free and will stay free. Donations through
@@ -340,7 +340,7 @@ if they are missing).
 Contributions are welcome — read **[CONTRIBUTING.md](CONTRIBUTING.md)**
 first: environments, build profiles, tests and the hard rules. The full
 specification, with every decision and the reasoning behind it, is in
-**[BUILD_SPEC.md](BUILD_SPEC.md)** (Italian).
+**[docs/dev/BUILD_SPEC.md](docs/dev/BUILD_SPEC.md)** (Italian).
 
 From source, the same pipeline runs headless:
 

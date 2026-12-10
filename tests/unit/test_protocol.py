@@ -24,6 +24,8 @@ def test_decode_ignores_noise():
     # librerie che stampano su stdout non devono rompere il protocollo
     assert protocol.decode("") is None
     assert protocol.decode("Downloading: 42%") is None
+    for json_but_not_object in ("[1, 2]", "42", '"testo"', "null"):  # T3: arriverebbero a .pop
+        assert protocol.decode(json_but_not_object) is None
     assert protocol.decode('{"non": "protocollo"}') is None
     assert protocol.decode('{"type": "sconosciuto"}') is None
     assert protocol.decode('{"type": "progress"}') is None  # campo mancante

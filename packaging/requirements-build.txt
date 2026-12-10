@@ -1,0 +1,12 @@
+# Strumenti di build e test (non finiscono nell'app). Versioni fisse:
+# la stessa build deve dare lo stesso pacchetto oggi e fra sei mesi.
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.9
+pillow==13.0.0
+pytest==9.2.0
+# test di proprietà (tests/unit/test_properties.py, T1b): senza, la CI non raccoglie i test
+hypothesis==6.170.27
+sortedcontainers==2.4.0
+# risolve e scrive i lock dei profili (packaging/gen_locks.py): fisso
+# perche' il formato del lock dipende dalla versione di uv
+uv==0.13.7

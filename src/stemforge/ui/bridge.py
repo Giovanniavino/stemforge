@@ -8,20 +8,28 @@ figlio e ripulire la cartella annunciata da `Started`.
 from __future__ import annotations
 
 import shutil
-import sys
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QProcess, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
 
 from stemforge.model.job import SeparationJob
+from stemforge.ui import i18n
 from stemforge.worker import protocol
+from stemforge.worker.launch import worker_command
+
+translate = QCoreApplication.translate
 
 
-def _worker_command() -> list[str]:
-    if getattr(sys, "frozen", False):
-        # nel bundle PyInstaller l'app rilancia sé stessa in modalità worker
-        return [sys.executable, "--worker"]
-    return [sys.executable, "-m", "stemforge.worker.runner"]
+def worker_environment(language: str) -> QProcessEnvironment:
+    """L'ambiente del figlio: quello del sistema più la lingua dell'UI.
+
+    STEMFORGE_LOCALE ("it"/"en") è il contratto con il worker, che la
+    usa per tradurre fasi, avvisi ed errori prima di mandarli: mai un
+    italiano a metà in un'interfaccia inglese (§8.6).
+    """
+    env = QProcessEnvironment.systemEnvironment()
+    env.insert(i18n.LOCALE_ENV, language)
+    return env
 
 
 class WorkerBridge(QObject):
@@ -42,7 +50,8 @@ class WorkerBridge(QObject):
         self._buffer = ""
         self._stderr_tail = ""
         self._cancelling = False
-        self._error_reported = False
+        # Done/Error si emettono a processo finito: chi riceve può avviare il job dopo
+        self._outcome: protocol.Done | protocol.Error | None = None
 
     # -- avvio ------------------------------------------------------------
 
@@ -61,14 +70,16 @@ class WorkerBridge(QObject):
 
     def _spawn(self, extra_args: list[str]) -> QProcess:
         process = QProcess(self)
-        command = _worker_command()
+        command = worker_command()
         process.setProgram(command[0])
         process.setArguments(command[1:] + extra_args)
+        process.setProcessEnvironment(worker_environment(i18n.active_language()))
         process.readyReadStandardOutput.connect(self._on_stdout)
         process.readyReadStandardError.connect(self._on_stderr)
         process.finished.connect(self._on_finished)
+        self._buffer = ""
         self._stderr_tail = ""
-        self._error_reported = False
+        self._outcome = None
         process.start()
         return process
 
@@ -117,11 +128,8 @@ class WorkerBridge(QObject):
             self.progress.emit(message.value)
         elif isinstance(message, protocol.Warning_):
             self.warning.emit(message.message)
-        elif isinstance(message, protocol.Done):
-            self.done.emit(message.out_dir, message.manifest)
-        elif isinstance(message, protocol.Error):
-            self._error_reported = True
-            self.failed.emit(message.message, message.detail)
+        elif isinstance(message, (protocol.Done, protocol.Error)):
+            self._outcome = message
 
     def _on_finished(self, exit_code: int, _status: object) -> None:
         process, self._process = self._process, None
@@ -131,18 +139,27 @@ class WorkerBridge(QObject):
             self._cleanup_partials()
             self.cancelled.emit()
             return
-        if self._error_reported:
+        outcome, self._outcome = self._outcome, None
+        if isinstance(outcome, protocol.Done):
+            self.done.emit(outcome.out_dir, outcome.manifest)
+            return
+        if isinstance(outcome, protocol.Error):
             # il figlio ha già spiegato cosa è successo: il fallback
             # generico qui sotto lo SOVRASCRIVEREBBE nell'UI
+            self.failed.emit(outcome.message, outcome.detail)
             return
         if exit_code not in (0, None):
             # il figlio è morto senza un messaggio Error (crash duro)
+            self._cleanup_partials()  # §8.3: niente stem a metà lasciati su disco
             detail = f"exit code {exit_code}"
             if self._stderr_tail.strip():
                 detail += "\n--- stderr del worker ---\n" + self._stderr_tail
             self.failed.emit(
-                "Il processo di separazione si è interrotto. "
-                "Riprova; se succede ancora, guarda il log.",
+                translate(
+                    "WorkerBridge",
+                    "The separation process stopped unexpectedly. "
+                    "Try again; if it happens again, look at the log.",
+                ),
                 detail,
             )
 

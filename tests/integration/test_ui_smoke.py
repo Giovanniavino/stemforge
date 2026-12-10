@@ -23,7 +23,18 @@ def qapp():
     yield app
 
 
-def test_picker_estimate_scales_and_dependencies(qapp, tmp_path: Path):
+@pytest.fixture()
+def italian(qapp):
+    """L'utente è italiano: questi test leggono i testi come li vede lui.
+    La lingua sorgente nel codice è l'inglese (ui/i18n.py)."""
+    from stemforge.ui import i18n
+
+    assert i18n.apply_language("it"), "manca resources/i18n/stemforge_it.qm"
+    yield
+    i18n.apply_language(i18n.SOURCE_LANGUAGE)
+
+
+def test_picker_estimate_scales_and_dependencies(qapp, italian, tmp_path: Path):
     from stemforge.ui.stem_picker import StemPicker
 
     picker = StemPicker(out_dir=tmp_path)
@@ -41,6 +52,11 @@ def test_picker_estimate_scales_and_dependencies(qapp, tmp_path: Path):
     assert picker._quality.currentData() == "balanced"
     solo_estimate = picker._estimate.text()
     assert solo_estimate != full_estimate
+
+    # "Tutto" dopo "Solo voce" riporta la qualità massima
+    picker._select_all()
+    assert picker._quality.currentData() == "best"
+    picker._select_vocals_only()
 
     # spuntare un derivato seleziona la dipendenza (§5.3)
     picker._boxes[K.DRUMS].setChecked(False)
@@ -72,6 +88,14 @@ def test_all_screens_construct(qapp, tmp_path: Path):
     assert [p.name for p in accepted] == ["a.wav"]
     assert rejected == 1
 
+    # una cartella di output di StemForge dentro quella trascinata si salta
+    done = tmp_path / "StemForge" / "brano"
+    done.mkdir(parents=True)
+    (done / "vocals.wav").touch()
+    (done / "manifest.json").touch()
+    accepted, _ = _collect_audio_files([tmp_path])
+    assert [p.name for p in accepted] == ["a.wav"]
+
 
 def test_prepare_failure_leads_to_usable_drop_zone(qapp, tmp_path: Path):
     """Regressione dal campo: primo avvio fallito -> l'app resta usabile.
@@ -97,7 +121,40 @@ def test_prepare_failure_leads_to_usable_drop_zone(qapp, tmp_path: Path):
     assert window._stack.currentWidget() is window._drop
 
 
-def test_bridge_does_not_overwrite_real_error(qapp):
+def test_unadopted_derived_options_are_hidden(qapp, tmp_path: Path):
+    # §12-M6: un derivato senza modello vero non si mostra affatto
+    from stemforge.ui.stem_picker import StemPicker
+    from stemforge.worker import planning
+
+    options = planning.derived_options()
+    picker = StemPicker(out_dir=tmp_path)
+    assert picker._drum_group.isVisibleTo(picker) == options.drum_detail
+    assert picker._vocal_group.isVisibleTo(picker) == (options.vocal_split or options.dereverb)
+
+
+def test_open_with_routes_files_and_queues_during_jobs(qapp, tmp_path: Path):
+    """"Apri con" (Finder / Esplora file): con l'app ferma il file arriva
+    alla scelta strumenti; con un job in corso entra in coda."""
+    from test_ui_support import wait_for_probe
+
+    from stemforge.ui.main_window import MainWindow
+
+    song = tmp_path / "brano.wav"
+    song.touch()
+    window = MainWindow(out_dir=tmp_path)
+    window.open_files([song, tmp_path / "note.txt"])
+    wait_for_probe(window)
+    assert window._stack.currentWidget() is window._picker
+
+    window._preparing = True  # finché si prepara, niente cambio schermata
+    other = tmp_path / "altro.wav"
+    other.touch()
+    window.open_files([other])
+    assert window._queue == [other]
+    assert window._stack.currentWidget() is window._picker
+
+
+def test_bridge_does_not_overwrite_real_error(qapp, italian):
     """Regressione dal campo: l'Error del worker seguito da exit 1 non
     deve produrre un secondo `failed` generico che sovrascrive il vero
     motivo nell'UI."""
@@ -114,7 +171,6 @@ def test_bridge_does_not_overwrite_real_error(qapp):
     assert received == ["Motivo vero."]
 
     # un crash duro senza Error mantiene invece il fallback generico
-    bridge._error_reported = False
     bridge._stderr_tail = "Traceback ..."
     bridge._on_finished(1, None)
     assert len(received) == 2 and "interrotto" in received[1]
@@ -133,6 +189,8 @@ def test_result_view_lists_manifest(qapp, tmp_path: Path, mix_44k, fake_backends
     result = run_job(job, emit=lambda m: None, backends=cache)
     view = ResultView()
     view.show_result(result.out_dir, result.out_dir / "manifest.json", warnings=[])
+    from PySide6.QtCore import Qt
+
     assert view.list.count() == 2
-    first_path = view.list.item(0).data(view.list.item(0).UserRole if False else 0x0100)
+    first_path = view.list.item(0).data(Qt.ItemDataRole.UserRole)
     assert Path(first_path).exists()

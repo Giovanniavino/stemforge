@@ -144,6 +144,32 @@ def test_silent_stem_warns(mix_44k, tmp_path, fake_backends):
     assert any("quasi silenzioso" in w for w in result.warnings)
 
 
+def test_wav_over_full_scale_goes_float_and_still_adds_up(mix_44k, tmp_path, fake_backends):
+    # D-a opzione A: col float32 il picco resta e la somma rifà il mix (§10.2)
+    cache, _fake = fake_backends(coeffs={K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3})
+    result = run_job(
+        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS, K.BASS, K.OTHER),
+        emit=lambda m: None, backends=cache,
+    )
+    subtypes = {s.file: sf.info(str(result.out_dir / s.file)).subtype for s in result.stems}
+    assert set(subtypes.values()) == {"FLOAT"}, subtypes  # tutto il job, non solo lo stem alto
+    assert reconstruction_rms_dbfs(result.out_dir, mix_44k) < RECONSTRUCTION_LIMIT_DBFS
+    manifest = Manifest.from_json((result.out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest.audio.bit_depth == 32
+    assert any("vocals.wav" in w and "32 bit" in w for w in result.warnings), result.warnings
+    assert not any("tagliati" in w for w in result.warnings)
+
+
+def test_flac_over_full_scale_stays_24_bit_and_says_clipped(mix_44k, tmp_path, fake_backends):
+    cache, _fake = fake_backends(coeffs={K.VOCALS: 2.5, K.DRUMS: 0.2, K.BASS: 0.1, K.OTHER: 0.3})
+    result = run_job(
+        make_job(mix_44k, tmp_path / "out", K.VOCALS, K.DRUMS, fmt="flac"),
+        emit=lambda m: None, backends=cache,
+    )
+    assert sf.info(str(result.out_dir / "vocals.flac")).subtype == "PCM_24"
+    assert any("vocals.flac" in w and "tagliati" in w for w in result.warnings), result.warnings
+
+
 def test_flac_output(mix_44k, tmp_path, fake_backends):
     cache, _fake = fake_backends()
     result = run_job(
@@ -177,3 +203,54 @@ def test_collision_never_overwrites(mix_44k, tmp_path, fake_backends):
                      emit=lambda m: None, backends=cache)
     assert first.out_dir.name == "brano"
     assert second.out_dir.name == "brano (2)"
+
+
+def test_failed_job_removes_its_out_dir(mix_44k, tmp_path, fake_backends):
+    # un job fallito a metà non deve lasciare una cartella che sembra un risultato
+    cache, fake = fake_backends()
+
+    def broken(*_args, **_kwargs):
+        raise MemoryError("finto")
+
+    fake.separate = broken
+    out = tmp_path / "out"
+    try:
+        run_job(make_job(mix_44k, out, K.VOCALS, K.OTHER), emit=lambda m: None, backends=cache)
+    except MemoryError:
+        pass
+    else:
+        raise AssertionError("il job doveva fallire")
+    assert list(out.iterdir()) == []
+
+
+def test_48k_stage1_vocals_resampled_once(mix_48k, tmp_path, fake_backends, monkeypatch):
+    # la voce del 1° stadio serve sia come stem sia per `other`: un solo ritorno a 48 kHz
+    from stemforge.engine import audio_io
+
+    calls: list[int] = []
+    real = audio_io.resample
+
+    def counting(audio, sr_from, sr_to):
+        calls.append(sr_to)
+        return real(audio, sr_from, sr_to)
+
+    monkeypatch.setattr(audio_io, "resample", counting)
+    cache, _fake = fake_backends()
+    run_job(make_job(mix_48k, tmp_path / "out", K.VOCALS, K.DRUMS, K.BASS, K.OTHER),
+            emit=lambda m: None, backends=cache)
+    assert calls.count(48000) == 3  # vocals, drums, bass; other è per sottrazione
+
+
+def test_dereverb_other_subtracts_wet_vocals(mix_48k, tmp_path, fake_backends):
+    # con de-riverbero `other` sottrae la voce WET, non quella asciutta (§5.2.3)
+    from tests.integration.test_engine_disk import FakeDereverb
+
+    cache, _fake = fake_backends()
+    cache[("dereverb", "dereverb", "cpu", "balanced")] = FakeDereverb()
+    result = run_job(make_job(mix_48k, tmp_path / "out", K.VOCALS, K.OTHER, dereverb=True),
+                     emit=lambda m: None, backends=cache)
+    mix, _sr = sf.read(mix_48k, dtype="float64", always_2d=True)
+    wet, _sr = sf.read(result.out_dir / "vocals_wet.wav", dtype="float64", always_2d=True)
+    other, _sr = sf.read(result.out_dir / "other.wav", dtype="float64", always_2d=True)
+    rms = float(np.sqrt(np.mean(np.square(wet + other - mix))))
+    assert rms < 10 ** (RECONSTRUCTION_LIMIT_DBFS / 20)

@@ -21,6 +21,7 @@ from stemforge.export import folder
 from stemforge.model.job import JobResult, SeparationJob, StemFile
 from stemforge.model.stem import StemKind
 from stemforge.worker import protocol
+from stemforge.worker.i18n import t
 
 Emit = Callable[[protocol.Message], None]
 
@@ -92,21 +93,27 @@ def assemble_outputs(
     stems: dict[StemKind, np.ndarray],
 ) -> dict[StemKind, np.ndarray]:
     """Porta gli stem al sample rate/canali originali e calcola i
-    residui per sottrazione dal mix originale (esatti per costruzione)."""
+    residui per sottrazione dal mix originale (esatti per costruzione).
+
+    SVUOTA `stage1` e `stems` (resta solo `other`, se va scritto): ogni stem a 44.1 kHz si libera appena
+    convertito, perché qui sta il picco di RAM dei brani lunghi (§6.1)."""
     mix = audio_io.to_original_channels(source.data, source.original_channels)
+    # la sottrazione usa la voce del 1° stadio (wet), §5.2.3
+    vocals = stage1.get(StemKind.VOCALS)
+    same_vocals = vocals is not None and stems.get(StemKind.VOCALS) is vocals
+    stage1.clear()
+    for kind in [k for k in stems if k not in write]:
+        del stems[kind]  # mai scritti (es. `best` calcola tutte le sorgenti)
     out: dict[StemKind, np.ndarray] = {}
     for kind in write:
-        if kind in (StemKind.OTHER, StemKind.INSTRUMENTAL):
-            continue
-        out[kind] = to_original(stems[kind], source)
+        if kind not in (StemKind.OTHER, StemKind.INSTRUMENTAL):
+            out[kind] = to_original(stems.pop(kind), source)
     if StemKind.INSTRUMENTAL in write or StemKind.OTHER in write:
-        # la sottrazione usa la voce del 1° stadio (wet), §5.2.3
-        vocals_stage1 = (
-            to_original(stage1[StemKind.VOCALS], source)
-            if StemKind.VOCALS in stage1
-            else None
-        )
-        _residuals(write, mix, out, stems, vocals_stage1, source)
+        if same_vocals and StemKind.VOCALS in out:
+            vocals = out[StemKind.VOCALS]  # già riportata: un resampling in meno
+        elif vocals is not None:
+            vocals = to_original(vocals, source)
+        _residuals(write, mix, out, stems, vocals, source)
     return out
 
 
@@ -118,22 +125,18 @@ def _write_files(
     outputs: dict[StemKind, np.ndarray],
     wet: np.ndarray | None,
 ) -> list[folder.WrittenStem]:
-    written: list[folder.WrittenStem] = []
-    for kind in write:
-        written.append(
-            folder.write_stem(out_dir, kind, outputs[kind], source.samplerate, job.fmt)
-        )
-    if wet is not None:
-        written.append(
-            folder.write_stem(
-                out_dir,
-                StemKind.VOCALS,
-                to_original(wet, source),
-                source.samplerate,
-                job.fmt,
-                filename=f"vocals_wet.{job.fmt}",
-            )
-        )
+    wet_out = to_original(wet, source) if wet is not None else None
+    stems = [outputs[kind] for kind in write] + ([wet_out] if wet_out is not None else [])
+    # D-a: oltre 0 dBFS il PCM taglia; il WAV passa a float per tutto il job
+    # (stessa profondità in ogni traccia della DAW). Il FLAC il float non lo fa.
+    subtype = "FLOAT" if job.fmt == "wav" and any(folder.peak_dbfs(a) > 0.0 for a in stems) else "PCM_24"
+    written = [
+        folder.write_stem(out_dir, kind, outputs[kind], source.samplerate, job.fmt, subtype=subtype)
+        for kind in write
+    ]
+    if wet_out is not None:
+        written.append(folder.write_stem(out_dir, StemKind.VOCALS, wet_out, source.samplerate, job.fmt,
+                                         filename=f"vocals_wet.{job.fmt}", subtype=subtype))
     return written
 
 
@@ -148,13 +151,17 @@ def write_all(
     warnings: list[str],
     emit: Emit,
 ) -> JobResult:
-    emit(protocol.Phase(label="Scrittura stem", pass_index=len(plan_.passes) + 1,
+    emit(protocol.Phase(label=t("phase.writing"), pass_index=len(plan_.passes) + 1,
                         pass_count=len(plan_.passes) + 1))
     written = _write_files(job, write, source, out_dir, outputs, wet)
     dereverb_applied = wet is not None
+    as_float = job.fmt == "wav" and any(w.peak_dbfs > 0.0 for w in written)
     for w in written:
         if w.nearly_silent:
-            warnings.append(f"{w.path.name} è quasi silenzioso (picco {w.peak_dbfs:.0f} dBFS)")
+            warnings.append(t("warn.nearly_silent", file=w.path.name, peak=f"{w.peak_dbfs:.0f}"))
+        elif w.peak_dbfs > 0.0:  # D-a: nel WAV float il picco resta, nel FLAC a 24 bit è tagliato
+            key = "warn.float32" if as_float else "warn.clipped"
+            warnings.append(t(key, file=w.path.name, peak=f"{w.peak_dbfs:+.1f}"))
     folder.write_manifest(
         out_dir=out_dir,
         source_name=job.source.name,
@@ -168,6 +175,7 @@ def write_all(
         version=__version__,
         written=written,
         dereverb=dereverb_applied,
+        bit_depth=32 if as_float else folder.BIT_DEPTH,
     )
     return JobResult(
         out_dir=out_dir,

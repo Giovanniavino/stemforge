@@ -11,14 +11,36 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from stemforge.engine import calibrate
+from stemforge.engine import paths
+from stemforge.engine.formats import SUPPORTED_EXTENSIONS
 from stemforge.engine.planner import estimate_seconds, plan
 from stemforge.model.job import SeparationJob
 
 # Sovrastima del 15%: finire prima è un piacere, dopo è un difetto (§8.2.1).
 ESTIMATE_MARGIN = 1.15
 
-SUPPORTED_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aiff", ".aif"}
+# Una sola lista dei formati, quella del motore: il drop rifiuta ESATTAMENTE
+# ciò che il caricamento non saprebbe leggere (§10.1).
+SUPPORTED_SUFFIXES = SUPPORTED_EXTENSIONS
+
+
+@dataclass(frozen=True)
+class DerivedOptions:
+    """Quali opzioni di 2° stadio mostrare: solo quelle con un modello vero."""
+
+    drum_detail: bool
+    vocal_split: bool
+    dereverb: bool
+
+
+def derived_options() -> DerivedOptions:
+    from stemforge.engine.registry import is_available
+
+    return DerivedOptions(
+        drum_detail=is_available("drumsplit"),
+        vocal_split=is_available("vocalsplit"),
+        dereverb=is_available("dereverb"),
+    )
 
 
 @dataclass(frozen=True)
@@ -29,6 +51,9 @@ class PlanSummary:
 
 
 def summarize(job: SeparationJob, duration_s: float) -> PlanSummary:
+    # pigro: calibrate porta numpy, che l'avvio della finestra non usa
+    from stemforge.engine import calibrate
+
     plan_ = plan(job)
     rates = calibrate.load_rates()
     seconds = estimate_seconds(plan_, duration_s, rates) * ESTIMATE_MARGIN
@@ -41,14 +66,10 @@ def summarize(job: SeparationJob, duration_s: float) -> PlanSummary:
 
 def probe_duration(path: Path) -> float | None:
     """Durata del file, o None se non leggibile. Vive qui e non nell'UI
-    perché usa soundfile (vietato nei widget, §8.5)."""
-    try:
-        import soundfile as sf
+    perché decodificare è lavoro del motore (vietato nei widget, §8.5)."""
+    from stemforge.engine.decode import probe_duration as probe
 
-        info = sf.info(str(path))
-        return info.frames / info.samplerate
-    except Exception:
-        return None
+    return probe(path)
 
 
 def is_supported(path: Path) -> bool:
@@ -57,16 +78,15 @@ def is_supported(path: Path) -> bool:
 
 def prepared_marker() -> Path:
     """Il primo avvio è già stato fatto? (pesi scaricati + calibrazione)."""
-    return calibrate.calibration_path().parent / "prepared.json"
+    return paths.calibration_path().parent / "prepared.json"
 
 
 def format_eta(seconds: float) -> str:
     """"~18 s", "~14 min", "~1 h 20 min": mai eufemismi (§8.2.1)."""
     if seconds < 90:
         return f"~{max(1, round(seconds))} s"
-    minutes = seconds / 60
+    minutes = round(seconds / 60)  # una volta sola: 119,6 min sono "~2 h 00", non "~1 h 60"
     if minutes < 90:
-        return f"~{round(minutes)} min"
-    hours = int(minutes // 60)
-    rest = round(minutes - hours * 60)
+        return f"~{minutes} min"
+    hours, rest = divmod(minutes, 60)
     return f"~{hours} h {rest:02d} min"

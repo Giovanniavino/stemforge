@@ -8,7 +8,7 @@ body:
         StemForge does **one** thing: it separates a song into stems and hands
         them to your DAW by drag & drop. The previous project died of feature
         creep, so these are **declined by design**
-        ([non-goals](https://github.com/Giovanniavino/stemforge/blob/main/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)):
+        ([non-goals](https://github.com/Giovanniavino/stemforge/blob/main/docs/dev/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)):
 
         - a VST/AU plugin or real-time processing;
         - generating DAW project files (.als, .RPP, AAF);

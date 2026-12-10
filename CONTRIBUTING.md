@@ -3,7 +3,7 @@
 Thanks for wanting to help. StemForge is small on purpose: it separates a
 song into stems and hands them to the DAW by drag & drop, and nothing
 else. Before writing code, please read this page and the parts of
-[BUILD_SPEC.md](BUILD_SPEC.md) you are going to touch: the specification
+[docs/dev/BUILD_SPEC.md](docs/dev/BUILD_SPEC.md) you are going to touch: the specification
 (in Italian) is the source of truth, and every decision in it comes with
 its reason.
 
@@ -16,7 +16,7 @@ di commit vanno bene in entrambe le lingue.*
   [bug template](.github/ISSUE_TEMPLATE/bug_report.yml) and attach the
   diagnostics file ([how](README.md#export-diagnostics)).
 - **Features:** read the
-  [non-goals](BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
+  [non-goals](docs/dev/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
   first. No VST/AU plugin, no DAW project files, no slicing, pads,
   samplers, kits, effects, mixer or audio editing, no cloud, accounts,
   telemetry or auto-update, no model training. A feature that does not
@@ -138,7 +138,7 @@ if a file grows, split it.
     the file.
 12. Optimize only by measuring: profile first, gain ≥ 5% on the median of
     5 runs with `device=cpu`, identical result. Every attempt, kept or
-    dropped, goes in [docs/OPTIMIZATION_LOG.md](docs/OPTIMIZATION_LOG.md).
+    dropped, goes in [docs/dev/OPTIMIZATION_LOG.md](docs/dev/OPTIMIZATION_LOG.md).
 
 Licensing constraints that follow from this: StemForge is MIT; Qt and
 FFmpeg are used only as LGPL libraries or separate executables. **No GPL
