@@ -338,9 +338,10 @@ if they are missing).
   [non-goals](docs/dev/BUILD_SPEC.md#non-obiettivi--da-rifiutare-se-emergono-in-corso-dopera)
   first: StemForge separates and delivers stems, and nothing else.
 - **Privacy:** StemForge collects nothing — see [PRIVACY.md](PRIVACY.md).
-- **Donations:** StemForge is free and will stay free. Donations through
-  GitHub Sponsors are coming; until then, the best help is a star on the
-  repository and a [report of how it ran on your computer](https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer).
+- **Donations:** StemForge is free and will stay free. If it saves you
+  time, you can [buy it a coffee on Ko-fi](https://ko-fi.com/giovanniavino).
+  A star on the repository and a [report of how it ran on your computer](https://github.com/Giovanniavino/stemforge/discussions/categories/how-it-ran-on-my-computer)
+  help just as much.
 
 ## Development
 

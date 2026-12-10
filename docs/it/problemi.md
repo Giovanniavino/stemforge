@@ -132,6 +132,6 @@ anche la versione originale, `vocals_wet`.)
 
 ## Sostenere il progetto
 
-StemForge è gratuito e lo resterà. I link per le donazioni non sono ancora
-attivi: quando ci saranno, compariranno qui, nel README e come pulsante
-**Sponsor** della pagina GitHub del progetto.
+StemForge è gratuito e lo resterà. Se ti fa risparmiare tempo puoi
+offrirgli un caffè su [Ko-fi](https://ko-fi.com/giovanniavino): lo trovi
+anche nel pulsante **Sponsor** della pagina GitHub del progetto.
